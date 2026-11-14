@@ -159,11 +159,20 @@ export async function launchYoupiPayment(params: {
     window.addEventListener('youpi:payment:expired', handleFailureEvent);
 
     const cleanup = () => {
+      clearTimeout(timeoutTimer);
       window.removeEventListener('youpi:payment:success', handleSuccessEvent);
       window.removeEventListener('youpi:payment:failed', handleFailureEvent);
       window.removeEventListener('youpi:payment:cancelled', handleCancelEvent);
       window.removeEventListener('youpi:payment:expired', handleFailureEvent);
     };
+
+    const timeoutTimer = setTimeout(() => {
+      if (!resolved) {
+        cleanup();
+        resolved = true;
+        reject(new Error('Payment session timed out. Please try again.'));
+      }
+    }, 10 * 60 * 1000);
 
     try {
       if (!window.YouPI) {

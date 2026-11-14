@@ -113,6 +113,21 @@ export interface Order {
   freeGifts?: CartItem[];
 }
 
+export const ALLOWED_ORDER_STATUS_TRANSITIONS: Record<Order['status'], Order['status'][]> = {
+  pending: ['payment_pending', 'cancelled'],
+  payment_pending: ['payment_approved', 'cancelled'],
+  payment_approved: ['processing', 'payment_pending', 'cancelled'],
+  processing: ['shipped', 'payment_approved', 'cancelled'],
+  shipped: ['delivered', 'processing', 'cancelled'],
+  delivered: ['shipped'],
+  cancelled: [],
+};
+
+export function canTransitionOrderStatus(current: Order['status'], next: Order['status']): boolean {
+  if (current === next) return true;
+  return ALLOWED_ORDER_STATUS_TRANSITIONS[current]?.includes(next) ?? false;
+}
+
 export interface Review {
   id: string;
   productId: string;

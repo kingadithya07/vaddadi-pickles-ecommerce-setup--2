@@ -20,6 +20,7 @@ export function AffiliateDashboard() {
   const [upiMessage, setUpiMessage] = useState('');
   const [copySuccess, setCopySuccess] = useState(false);
   const [withdrawAmountInput, setWithdrawAmountInput] = useState<string>('');
+  const [isSubmittingWithdrawal, setIsSubmittingWithdrawal] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -146,7 +147,7 @@ export function AffiliateDashboard() {
   };
 
   const handleWithdrawRequest = async () => {
-    if (!affiliate) return;
+    if (!affiliate || isSubmittingWithdrawal) return;
     if (!affiliate.paymentUpi) {
       toast.error("Please save your UPI ID below before requesting a withdrawal.");
       return;
@@ -166,7 +167,7 @@ export function AffiliateDashboard() {
     }
 
     try {
-      setIsLoading(true);
+      setIsSubmittingWithdrawal(true);
       const { error } = await supabase
         .from('affiliate_payouts')
         .insert({
@@ -178,6 +179,7 @@ export function AffiliateDashboard() {
       if (error) throw error;
       
       toast.success("Withdrawal request submitted successfully! It will be processed soon.");
+      setWithdrawAmountInput('');
       
       // Refresh payouts
       const { data: payoutData } = await supabase
@@ -192,7 +194,7 @@ export function AffiliateDashboard() {
       console.error("Error requesting withdrawal:", err);
       toast.error("Failed to submit withdrawal request.");
     } finally {
-      setIsLoading(false);
+      setIsSubmittingWithdrawal(false);
     }
   };
 
@@ -307,14 +309,14 @@ export function AffiliateDashboard() {
             
             <button
               onClick={handleWithdrawRequest}
-              disabled={!canWithdraw || (Number(withdrawAmountInput) || availableToWithdraw) > availableToWithdraw}
+              disabled={!canWithdraw || isSubmittingWithdrawal || (Number(withdrawAmountInput) || availableToWithdraw) > availableToWithdraw}
               className={`w-full py-2 rounded-lg text-sm font-medium transition ${
-                canWithdraw && (Number(withdrawAmountInput) || availableToWithdraw) <= availableToWithdraw
+                canWithdraw && !isSubmittingWithdrawal && (Number(withdrawAmountInput) || availableToWithdraw) <= availableToWithdraw
                   ? 'bg-orange-500 text-white hover:bg-orange-600' 
                   : 'bg-gray-100 text-gray-400 cursor-not-allowed'
               }`}
             >
-              {hasPendingRequest ? 'Withdrawal Pending' : 'Request Withdrawal'}
+              {isSubmittingWithdrawal ? 'Submitting...' : hasPendingRequest ? 'Withdrawal Pending' : 'Request Withdrawal'}
             </button>
             
             <p className="text-[10px] text-gray-500 mt-2 text-center">

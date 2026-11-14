@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Product, ProductVariant, CartItem, User, Order, Coupon, ComboProduct, DisplayImage, StoreSettings, UserAddress, Address, Review, SiteFeedback, AbandonedCart, FeedbackMessage } from '../types';
+import { Product, ProductVariant, CartItem, User, Order, Coupon, ComboProduct, DisplayImage, StoreSettings, UserAddress, Address, Review, SiteFeedback, AbandonedCart, FeedbackMessage, canTransitionOrderStatus } from '../types';
 import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 import { getOptimizedImageUrl } from '../utils';
@@ -219,6 +219,7 @@ export const useStore = create<StoreState>()(
         const appliedCoupon = get().appliedCoupon;
         if (appliedCoupon && newCartTotal < appliedCoupon.minOrder) {
           set({ appliedCoupon: null });
+          toast(`Coupon ${appliedCoupon.code} removed: Cart subtotal below minimum ₹${appliedCoupon.minOrder}`, { icon: 'ℹ️' });
         }
         
         get().syncCartWithCloud();
@@ -242,6 +243,7 @@ export const useStore = create<StoreState>()(
           const appliedCoupon = get().appliedCoupon;
           if (appliedCoupon && newCartTotal < appliedCoupon.minOrder) {
             set({ appliedCoupon: null });
+            toast(`Coupon ${appliedCoupon.code} removed: Cart subtotal below minimum ₹${appliedCoupon.minOrder}`, { icon: 'ℹ️' });
           }
           
           get().syncCartWithCloud();
@@ -366,19 +368,32 @@ export const useStore = create<StoreState>()(
       },
 
       updateOrderStatus: async (orderId, status) => {
+        const currentOrder = get().orders.find((o) => o.id === orderId);
+        if (currentOrder && !canTransitionOrderStatus(currentOrder.status, status)) {
+          toast.error(`Invalid status change: ${currentOrder.status} → ${status}`);
+          return;
+        }
+
+        const updatedAt = new Date().toISOString();
         set({
           orders: get().orders.map((order) =>
             order.id === orderId
-              ? { ...order, status, updatedAt: new Date().toISOString() }
+              ? { ...order, status, updatedAt }
               : order
           ),
         });
-        await supabase.from('orders').update({ status, updated_at: new Date().toISOString() }).eq('id', orderId);
+        await supabase.from('orders').update({ status, updated_at: updatedAt }).eq('id', orderId);
       },
 
       updatePaymentStatus: async (orderId, paymentStatus) => {
         const updatedAt = new Date().toISOString();
-        const status = paymentStatus === 'approved' ? 'payment_approved' : get().orders.find(o => o.id === orderId)?.status;
+        const currentOrder = get().orders.find(o => o.id === orderId);
+        let status = currentOrder?.status;
+        if (paymentStatus === 'approved') {
+          status = 'payment_approved';
+        } else if (paymentStatus === 'rejected') {
+          status = 'cancelled';
+        }
 
         set({
           orders: get().orders.map((order) =>
@@ -1062,28 +1077,34 @@ export const useStore = create<StoreState>()(
           )
           .subscribe();
 
-        // Broadcast subscription for typing indicators
-        let typingTimeout: NodeJS.Timeout;
+        // Broadcast subscription for typing indicators (per-feedback timeout map)
+        const typingTimeouts = new Map<string, NodeJS.Timeout>();
         const typingChannel = supabase.channel('feedback_typing');
         typingChannel.on(
           'broadcast',
           { event: 'typing' },
           (payload) => {
             const { feedbackId, sender } = payload.payload;
+            if (!feedbackId) return;
             get().setTypingStatus(feedbackId, sender);
             
-            if (typingTimeout) clearTimeout(typingTimeout);
-            // Clear typing status after 3 seconds
-            typingTimeout = setTimeout(() => {
+            const existingTimeout = typingTimeouts.get(feedbackId);
+            if (existingTimeout) clearTimeout(existingTimeout);
+            
+            // Clear typing status after 3 seconds of inactivity
+            const timeout = setTimeout(() => {
               get().setTypingStatus(feedbackId, '');
+              typingTimeouts.delete(feedbackId);
             }, 3000);
+            typingTimeouts.set(feedbackId, timeout);
           }
         ).subscribe();
 
         return () => {
           supabase.removeChannel(channel);
           supabase.removeChannel(typingChannel);
-          if (typingTimeout) clearTimeout(typingTimeout);
+          typingTimeouts.forEach((t) => clearTimeout(t));
+          typingTimeouts.clear();
         };
       },
 

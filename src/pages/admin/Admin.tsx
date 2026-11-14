@@ -12,7 +12,7 @@ import {
   Truck, TrendingUp, Network
 } from 'lucide-react';
 import { useStore } from '@/store';
-import { Order, Coupon, Product, ProductVariant, ComboProduct } from '@/types';
+import { Order, Coupon, Product, ProductVariant, ComboProduct, canTransitionOrderStatus } from '@/types';
 import { TRACKING_CARRIERS, sanitizeHtml, lookupPincode, formatPhoneNumber, getAddress3Lines, formatStreetAddress } from '@/utils';
 import { AdminAffiliates } from '@/components';
 import { supabase } from '@/lib';
@@ -2197,15 +2197,36 @@ Thank you for choosing Vaddadi Pickles!`;
                       <select
                         value={order.status}
                         onChange={(e) => {
-                          updateOrderStatus(order.id, e.target.value as Order['status']);
-                          sendWhatsAppUpdate(order, e.target.value);
+                          const nextStatus = e.target.value as Order['status'];
+                          if (!canTransitionOrderStatus(order.status, nextStatus)) {
+                            toast.error(`Cannot change status from ${order.status} to ${nextStatus}`);
+                            return;
+                          }
+                          updateOrderStatus(order.id, nextStatus);
+                          sendWhatsAppUpdate(order, nextStatus);
                         }}
                         onClick={(e) => e.stopPropagation()}
-                        className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
+                        disabled={order.status === 'cancelled' || order.status === 'delivered'}
+                        className={`px-3 py-1.5 text-xs sm:text-sm font-medium border rounded-lg focus:ring-2 focus:ring-green-500 ${
+                          order.status === 'cancelled' 
+                            ? 'bg-red-50 text-red-700 border-red-200 cursor-not-allowed'
+                            : order.status === 'delivered'
+                            ? 'bg-green-50 text-green-700 border-green-200'
+                            : 'bg-white border-gray-300'
+                        }`}
                       >
-                        {statusOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        ))}
+                        {statusOptions.map((opt) => {
+                          const isAllowed = canTransitionOrderStatus(order.status, opt.value);
+                          return (
+                            <option 
+                              key={opt.value} 
+                              value={opt.value} 
+                              disabled={!isAllowed}
+                            >
+                              {opt.label}{!isAllowed && opt.value !== order.status ? ' (Not allowed)' : ''}
+                            </option>
+                          );
+                        })}
                       </select>
                     </div>
                   </div>
@@ -2643,7 +2664,12 @@ Thank you for choosing Vaddadi Pickles!`;
                           Approve
                         </button>
                         <button
-                          onClick={() => updatePaymentStatus(order.id, 'rejected')}
+                          onClick={() => {
+                            if (window.confirm('Reject payment and mark this order as cancelled?')) {
+                              updatePaymentStatus(order.id, 'rejected');
+                              sendWhatsAppUpdate(order, 'cancelled');
+                            }
+                          }}
                           className="flex items-center justify-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition flex-1 sm:flex-none"
                         >
                           <XCircle size={18} />
