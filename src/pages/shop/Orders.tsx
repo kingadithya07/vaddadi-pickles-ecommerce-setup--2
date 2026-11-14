@@ -59,7 +59,7 @@ export function Orders() {
         <td>
           <div class="item-name">
             ${sanitizeHtml(item.product.name)}
-            ${item.isFreeGift ? '<span style="margin-left: 8px; background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 9999px; font-size: 10px; font-weight: 700;">🎁 FREE Festive Gift</span>' : ''}
+            ${item.isFreeGift ? '<span style="margin-left: 8px; background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 9999px; font-size: 10px; font-weight: 700;">🎁 FREE Gift</span>' : ''}
           </div>
           <div class="item-weight">
             ${sanitizeHtml(item.variant.weight)}

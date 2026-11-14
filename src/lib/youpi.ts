@@ -166,6 +166,9 @@ export async function launchYoupiPayment(params: {
     };
 
     try {
+      if (!window.YouPI) {
+        throw new Error('YouPI SDK failed to initialize');
+      }
       window.YouPI.openCheckout({
         key: config.merchantKey,
         orderId: params.orderId,

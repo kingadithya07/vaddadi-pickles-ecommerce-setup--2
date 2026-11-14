@@ -7,7 +7,6 @@ import {
   Tag, 
   ShoppingBag, 
   Sparkles, 
-  Gift, 
   ArrowRight, 
   CheckCircle2, 
   ChevronRight, 
@@ -16,8 +15,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/store';
 import { useCartTotals } from '@/hooks';
-import { getFestiveTierStatus, FESTIVE_OFFER_NAME, FESTIVE_TIERS_CONFIG } from '@/data/festiveOffer';
-import { FestiveWelcomeModal, CouponSelectionModal } from '@/components';
+import { CouponSelectionModal } from '@/components';
 
 export function Cart() {
   const {
@@ -37,17 +35,13 @@ export function Cart() {
     discount,
     couponDiscount,
     referralDiscount,
-    isRefDiscountActive,
     total,
     shipping,
   } = useCartTotals();
   const [couponCode, setCouponCode] = useState('');
   const [couponMessage, setCouponMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [showFestiveModal, setShowFestiveModal] = useState(false);
   const [showCouponModal, setShowCouponModal] = useState(false);
   const navigate = useNavigate();
-
-  const festiveStatus = useMemo(() => getFestiveTierStatus(subtotal), [subtotal]);
 
   const activeCoupons = useMemo(() => coupons.filter((c) => c.active), [coupons]);
   const eligibleCoupons = useMemo(() => activeCoupons.filter((c) => subtotal >= c.minOrder), [activeCoupons, subtotal]);
@@ -82,31 +76,15 @@ export function Cart() {
         </div>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-2">Your cart is empty</h2>
         <p className="text-sm sm:text-base text-gray-600 mb-6 max-w-md">
-          Looks like you haven't added any authentic Andhra pickles or powders yet! Explore our products and combos to claim festive free gifts.
+          Looks like you haven't added any authentic Andhra pickles or powders yet! Explore our products and combos to start shopping.
         </p>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link
-            to="/products"
-            className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-8 py-3.5 rounded-full font-bold transition shadow-lg active:scale-95"
-          >
-            <span>Start Shopping</span>
-            <ArrowRight size={18} />
-          </Link>
-          <button
-            type="button"
-            onClick={() => setShowFestiveModal(true)}
-            className="inline-flex items-center justify-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-6 py-3.5 rounded-full font-bold transition text-sm"
-          >
-            <span>🪔 View Festive Offers</span>
-          </button>
-        </div>
-
-        {showFestiveModal && (
-          <FestiveWelcomeModal
-            isOpen={showFestiveModal}
-            onClose={() => setShowFestiveModal(false)}
-          />
-        )}
+        <Link
+          to="/products"
+          className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-8 py-3.5 rounded-full font-bold transition shadow-lg active:scale-95"
+        >
+          <span>Start Shopping</span>
+          <ArrowRight size={18} />
+        </Link>
       </div>
     );
   }
@@ -128,103 +106,6 @@ export function Cart() {
           <span>Continue Shopping</span>
           <ArrowRight size={14} />
         </Link>
-      </div>
-
-      {/* Prominent Festive Offer Progress Banner (Mobile & Desktop) */}
-      <div className="mb-6 rounded-2xl bg-gradient-to-r from-amber-900 via-orange-950 to-amber-900 text-white p-4 sm:p-5 shadow-xl border-2 border-yellow-500/80 relative overflow-hidden">
-        {/* Ambient glow */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-yellow-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-red-600/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 space-y-3.5">
-          {/* Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              <span className="text-xl sm:text-2xl">🪔</span>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-yellow-300">
-                    {FESTIVE_OFFER_NAME} Offer
-                  </span>
-                  {festiveStatus.isUnlocked && (
-                    <span className="text-[10px] bg-yellow-400 text-amber-950 font-black px-2 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
-                      {festiveStatus.eligibleCount} FREE {festiveStatus.eligibleCount > 1 ? 'GIFTS' : 'GIFT'} UNLOCKED!
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] sm:text-xs text-amber-100/90 font-medium">
-                  Valid on all normal products & combos. Choose your free treats at checkout for <strong className="text-yellow-300">₹0</strong>!
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowFestiveModal(true)}
-              className="shrink-0 px-3.5 py-1.5 rounded-xl bg-yellow-400/20 hover:bg-yellow-400/30 text-yellow-300 border border-yellow-400/50 text-xs font-bold transition flex items-center justify-center gap-1.5 self-start sm:self-auto"
-            >
-              <Gift size={14} />
-              <span>View Free Gift Items</span>
-            </button>
-          </div>
-
-          {/* Tier Milestones Progress Bar */}
-          <div className="space-y-2 pt-1">
-            <div className="grid grid-cols-3 gap-1.5 text-center text-[10px] sm:text-xs font-bold">
-              {FESTIVE_TIERS_CONFIG.map((tier) => {
-                const isPassed = subtotal >= tier.minAmount;
-                const isCurrent = festiveStatus.currentTierConfig?.tierNumber === tier.tierNumber;
-
-                return (
-                  <div
-                    key={tier.tierNumber}
-                    className={`p-1.5 rounded-lg border transition ${
-                      isCurrent
-                        ? 'bg-yellow-400 text-amber-950 border-yellow-300 shadow-sm'
-                        : isPassed
-                        ? 'bg-amber-800/70 text-yellow-200 border-yellow-500/40'
-                        : 'bg-black/30 text-amber-200/60 border-white/10'
-                    }`}
-                  >
-                    <div className="truncate">₹{tier.minAmount}+</div>
-                    <div className="text-[9px] sm:text-[10px] font-extrabold truncate">
-                      {tier.badge}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Live Progress Indicator */}
-            {festiveStatus.isUnlocked ? (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-amber-100 font-medium gap-1 pt-0.5">
-                <span className="text-yellow-300 font-bold flex items-center gap-1">
-                  <span>🎉</span> Congratulations! You qualify for {festiveStatus.eligibleCount} complimentary gift{festiveStatus.eligibleCount > 1 ? 's' : ''}!
-                </span>
-                {festiveStatus.nextTierConfig && (
-                  <span className="text-amber-200/90 text-[11px]">
-                    Add ₹{festiveStatus.amountNeededForNext.toFixed(0)} more for {festiveStatus.nextTierConfig.badge}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center justify-between text-xs text-amber-200 font-medium pt-0.5">
-                <span>
-                  Add <strong className="text-yellow-300 font-black">₹{festiveStatus.amountNeededForNext.toFixed(0)}</strong> more to get <strong className="text-yellow-300">1 FREE Gift</strong>!
-                </span>
-                <span className="text-[11px] text-amber-300/80">{festiveStatus.progressPercent}% to Tier 1</span>
-              </div>
-            )}
-
-            {/* Gradient progress bar line */}
-            <div className="w-full bg-black/40 rounded-full h-2 overflow-hidden border border-yellow-500/20">
-              <div
-                className="bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500 h-2 rounded-full transition-all duration-500 shadow-sm"
-                style={{ width: `${Math.min(100, Math.max(5, (subtotal / 5000) * 100))}%` }}
-              />
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6 lg:gap-8 items-start">
@@ -357,52 +238,49 @@ export function Cart() {
                 )}
               </div>
 
-              {/* If customer came through referral link, show instant festive offer claim banner */}
+              {/* If customer came through referral link, show partner claim banner */}
               {storedRefCode && !appliedReferralCode && (
-                <div className="mb-3 p-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow-50 border border-yellow-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="mb-3 p-3 rounded-xl bg-green-50 border border-green-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">🪔</span>
+                    <span className="text-xl">🤝</span>
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-black text-amber-950">
-                          Partner Code: <span className="font-mono bg-yellow-200 text-amber-950 px-1.5 py-0.5 rounded font-black">{storedRefCode.toUpperCase()}</span>
-                        </span>
-                        <span className="text-[10px] bg-yellow-400 text-amber-950 font-black px-1.5 py-0.5 rounded-full uppercase">
-                          0.5% Off till 21st Oct
+                        <span className="text-xs font-black text-green-950">
+                          Partner Code: <span className="font-mono bg-green-200 text-green-950 px-1.5 py-0.5 rounded font-black">{storedRefCode.toUpperCase()}</span>
                         </span>
                       </div>
-                      <p className="text-[11px] text-amber-800 mt-0.5">
-                        Claim 0.5% referral discount! You can also apply normal coupons as usual.
+                      <p className="text-[11px] text-green-800 mt-0.5">
+                        Referral partner linked! You can also apply normal coupons as usual.
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleApplyCoupon(storedRefCode)}
-                    className="shrink-0 px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs transition shadow-sm self-start sm:self-auto flex items-center gap-1 active:scale-95"
+                    className="shrink-0 px-3.5 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white font-extrabold text-xs transition shadow-sm self-start sm:self-auto flex items-center gap-1 active:scale-95"
                   >
-                    <span>Claim 0.5% Discount</span>
+                    <span>Apply Partner Code</span>
                     <ArrowRight size={13} />
                   </button>
                 </div>
               )}
 
-              {/* Applied Referral Partner Badge (if active) */}
+              {/* Applied Referral Partner Badge */}
               {appliedReferralCode && (
-                <div className="mb-3 p-3 bg-amber-50/80 border border-amber-300 rounded-xl flex items-center justify-between">
+                <div className="mb-3 p-3 bg-green-50/80 border border-green-200 rounded-xl flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-base">🤝</span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-amber-950 text-xs sm:text-sm">
+                        <span className="font-mono font-bold text-green-950 text-xs sm:text-sm">
                           {appliedReferralCode}
                         </span>
-                        <span className="text-[10px] bg-yellow-400 text-amber-950 font-black px-1.5 py-0.5 rounded-full uppercase">
-                          Partner 0.5% Off
+                        <span className="text-[10px] bg-green-200 text-green-900 font-bold px-1.5 py-0.5 rounded-full uppercase">
+                          Partner Linked
                         </span>
                       </div>
-                      <p className="text-[11px] text-amber-800 font-medium">
-                        {isRefDiscountActive ? '0.5% Referral Discount (Eligible till 21st October)' : 'Partner linked (0.5% discount ended on 21st October)'}
+                      <p className="text-[11px] text-green-800 font-medium">
+                        Partner code applied. You can also apply a coupon code!
                       </p>
                     </div>
                   </div>
@@ -540,19 +418,6 @@ export function Cart() {
                 </div>
               )}
 
-              {/* Festive Free Gifts Included Notice */}
-              {festiveStatus.isUnlocked && (
-                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-bold">
-                    <span>🎁</span>
-                    <span>{festiveStatus.eligibleCount} Festive Free Gift{festiveStatus.eligibleCount > 1 ? 's' : ''} Included</span>
-                  </div>
-                  <span className="font-black text-green-700 bg-green-100 px-2 py-0.5 rounded-full text-[10px]">
-                    ₹0 FREE
-                  </span>
-                </div>
-              )}
-
               {/* Total Row */}
               <div className="flex justify-between items-baseline text-gray-900 border-t border-gray-200 pt-3">
                 <div>
@@ -601,11 +466,6 @@ export function Cart() {
               </span>
             )}
           </div>
-          {festiveStatus.isUnlocked && (
-            <span className="text-[10px] text-amber-700 font-bold block">
-              🎁 +{festiveStatus.eligibleCount} Free Gift{festiveStatus.eligibleCount > 1 ? 's' : ''}
-            </span>
-          )}
         </div>
 
         <button
@@ -630,14 +490,6 @@ export function Cart() {
         appliedReferralCode={appliedReferralCode}
         onRemoveReferralCode={removeReferralCode}
       />
-
-      {/* Festive Welcome Modal */}
-      {showFestiveModal && (
-        <FestiveWelcomeModal
-          isOpen={showFestiveModal}
-          onClose={() => setShowFestiveModal(false)}
-        />
-      )}
     </div>
   );
 }

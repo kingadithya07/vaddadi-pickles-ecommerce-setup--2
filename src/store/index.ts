@@ -3,7 +3,6 @@ import { persist } from 'zustand/middleware';
 import { Product, ProductVariant, CartItem, User, Order, Coupon, ComboProduct, DisplayImage, StoreSettings, UserAddress, Address, Review, SiteFeedback, AbandonedCart, FeedbackMessage } from '../types';
 import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
-import { isReferralDiscountValid, REFERRAL_DISCOUNT_PERCENT, REFERRAL_DISCOUNT_EXPIRY_LABEL } from '../data/festiveOffer';
 import { getOptimizedImageUrl } from '../utils';
 
 // Sample Products with variants and stock
@@ -514,17 +513,10 @@ export const useStore = create<StoreState>()(
           localStorage.setItem('affiliate_ref', trimmedCode);
           set({ appliedReferralCode: trimmedCode });
 
-          if (isReferralDiscountValid()) {
-            return {
-              success: true,
-              message: `🤝 Partner Referral Code ${trimmedCode} applied! ${REFERRAL_DISCOUNT_PERCENT}% referral discount unlocked (Eligible till ${REFERRAL_DISCOUNT_EXPIRY_LABEL}). You can also apply a normal coupon!`,
-            };
-          } else {
-            return {
-              success: true,
-              message: `🤝 Partner Referral Code ${trimmedCode} linked. (Note: ${REFERRAL_DISCOUNT_PERCENT}% referral discount was eligible till ${REFERRAL_DISCOUNT_EXPIRY_LABEL} only). You can still apply a normal coupon!`,
-            };
-          }
+          return {
+            success: true,
+            message: `🤝 Partner Referral Code ${trimmedCode} linked. You can also apply a normal coupon!`,
+          };
         }
 
         return { success: false, message: 'Invalid coupon or referral code' };
@@ -558,17 +550,10 @@ export const useStore = create<StoreState>()(
           localStorage.setItem('affiliate_ref', trimmedCode);
           set({ appliedReferralCode: trimmedCode });
 
-          if (isReferralDiscountValid()) {
-            return {
-              success: true,
-              message: `🤝 Partner Referral Code ${trimmedCode} applied! ${REFERRAL_DISCOUNT_PERCENT}% referral discount unlocked (Eligible till ${REFERRAL_DISCOUNT_EXPIRY_LABEL}). You can also apply a normal coupon!`,
-            };
-          } else {
-            return {
-              success: true,
-              message: `🤝 Partner Referral Code ${trimmedCode} linked. (Note: ${REFERRAL_DISCOUNT_PERCENT}% referral discount was eligible till ${REFERRAL_DISCOUNT_EXPIRY_LABEL} only). You can still apply a normal coupon!`,
-            };
-          }
+          return {
+            success: true,
+            message: `🤝 Partner Referral Code ${trimmedCode} linked. You can also apply a normal coupon!`,
+          };
         }
 
         return { success: false, message: 'Invalid partner referral code' };

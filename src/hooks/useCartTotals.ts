@@ -1,5 +1,4 @@
 import { useStore } from '../store';
-import { REFERRAL_DISCOUNT_PERCENT, isReferralDiscountValid } from '../data/festiveOffer';
 
 export function useCartTotals() {
     const cart = useStore((state) => state.cart);
@@ -16,12 +15,9 @@ export function useCartTotals() {
             : appliedCoupon.discount;
     }
 
-    // 2. Referral partner discount (0.5%, valid till 21st October only)
-    let referralDiscount = 0;
-    const isRefDiscountActive = Boolean(appliedReferralCode) && isReferralDiscountValid();
-    if (isRefDiscountActive) {
-        referralDiscount = (subtotal * REFERRAL_DISCOUNT_PERCENT) / 100;
-    }
+    // 2. Referral partner discount
+    const referralDiscount = 0;
+    const isRefDiscountActive = false;
 
     const discount = couponDiscount + referralDiscount;
     // Delivery charges set to 0 for payment gateway testing (previously: subtotal >= 1000 ? 0 : 50)

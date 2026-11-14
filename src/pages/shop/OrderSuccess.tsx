@@ -55,7 +55,7 @@ export function OrderSuccess() {
             {order.items.filter(i => i.isFreeGift).length > 0 && (
               <div className="bg-amber-100/70 border border-amber-300 rounded-lg p-3 mb-4">
                 <p className="text-xs font-bold text-amber-900 mb-1 flex items-center gap-1">
-                  <span>🎁</span> Dussehra/Durga Pooja And Diwali/Deepavali Free Gifts Included:
+                  <span>🎁</span> Free Gifts Included:
                 </p>
                 <div className="space-y-1">
                   {order.items.filter(i => i.isFreeGift).map((g, idx) => (

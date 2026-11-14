@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { X, Tag, Check, Sparkles, AlertCircle, ShoppingBag, ArrowRight } from 'lucide-react';
 import { Coupon } from '@/types';
 import toast from 'react-hot-toast';
-import { isReferralDiscountValid, REFERRAL_DISCOUNT_PERCENT, REFERRAL_DISCOUNT_EXPIRY_LABEL } from '@/data/festiveOffer';
 
 interface CouponSelectionModalProps {
   isOpen: boolean;
@@ -37,7 +36,6 @@ export function CouponSelectionModal({
 
   const storedRef = referralCode || (typeof window !== 'undefined' ? localStorage.getItem('affiliate_ref') : null);
   const activeCoupons = coupons.filter((c) => c.active);
-  const isReferralActive = isReferralDiscountValid();
 
   const handleManualApply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,7 +110,7 @@ export function CouponSelectionModal({
             </div>
             <div>
               <h3 className="font-extrabold text-gray-900 text-base sm:text-lg">
-                Coupons & Festive Offers
+                Coupons & Offers
               </h3>
               <p className="text-xs text-gray-500">
                 Cart Subtotal: <strong className="text-gray-800">₹{subtotal.toFixed(0)}</strong>
@@ -166,34 +164,32 @@ export function CouponSelectionModal({
             <span className="text-base shrink-0">✨</span>
             <div className="flex-1">
               <p className="font-bold text-blue-900">
-                Festive Double Offer: Referral + Coupon Stacking!
+                Referral & Coupon Stacking!
               </p>
               <p className="text-[11px] text-blue-800 mt-0.5">
-                Apply a partner referral code to enjoy a <strong className="text-blue-950">{REFERRAL_DISCOUNT_PERCENT}% discount</strong> (eligible till {REFERRAL_DISCOUNT_EXPIRY_LABEL} only) <strong className="text-blue-950">AND</strong> apply any normal coupon below as usual!
+                Apply a partner referral code <strong className="text-blue-950">AND</strong> apply any normal coupon below as usual!
               </p>
             </div>
           </div>
 
           {/* Applied Partner Referral Code Card (if any) */}
           {appliedReferralCode && (
-            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-400 shadow-xs flex items-center justify-between">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-300 shadow-xs flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-xs text-base">
+                <div className="w-8 h-8 rounded-full bg-green-600 text-white flex items-center justify-center shadow-xs text-base">
                   🤝
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono font-extrabold text-amber-950 text-sm sm:text-base">
+                    <span className="font-mono font-extrabold text-green-950 text-sm sm:text-base">
                       {appliedReferralCode}
                     </span>
-                    <span className="text-[10px] bg-yellow-400 text-amber-950 font-black px-2 py-0.5 rounded-full uppercase">
-                      {REFERRAL_DISCOUNT_PERCENT}% Partner Off
+                    <span className="text-[10px] bg-green-200 text-green-900 font-bold px-2 py-0.5 rounded-full uppercase">
+                      Partner Linked
                     </span>
                   </div>
-                  <p className="text-xs text-amber-900 font-medium">
-                    {isReferralActive
-                      ? `${REFERRAL_DISCOUNT_PERCENT}% Referral Discount applied (Eligible till ${REFERRAL_DISCOUNT_EXPIRY_LABEL})`
-                      : `Referral linked (${REFERRAL_DISCOUNT_PERCENT}% discount eligible till ${REFERRAL_DISCOUNT_EXPIRY_LABEL} only)`}
+                  <p className="text-xs text-green-800 font-medium">
+                    Referral partner code linked! You can also apply normal coupons as usual.
                   </p>
                 </div>
               </div>
@@ -238,35 +234,30 @@ export function CouponSelectionModal({
             </div>
           )}
 
-          {/* Featured Festive Referral Partner Coupon (if came through referral link or code saved) */}
+          {/* Featured Referral Partner Coupon (if came through referral link or code saved) */}
           {storedRef && !appliedReferralCode && (
-            <div className="rounded-2xl p-4 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 border-2 border-yellow-400 shadow-md relative overflow-hidden">
+            <div className="rounded-2xl p-4 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-300 shadow-md relative overflow-hidden">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-lg">🪔</span>
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-950">
-                    Festive Referral Partner Code
+                  <span className="text-lg">🤝</span>
+                  <span className="text-xs font-black uppercase tracking-wider text-green-950">
+                    Partner Referral Code
                   </span>
                 </div>
-                <span className="text-[10px] bg-yellow-400 text-amber-950 font-black px-2 py-0.5 rounded-full uppercase">
-                  {isReferralActive ? `${REFERRAL_DISCOUNT_PERCENT}% Off till ${REFERRAL_DISCOUNT_EXPIRY_LABEL}` : 'Partner Link'}
+                <span className="text-[10px] bg-green-200 text-green-900 font-bold px-2 py-0.5 rounded-full uppercase">
+                  Partner Link
                 </span>
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-black text-sm px-2.5 py-1 rounded-lg bg-yellow-200/90 text-amber-950 border border-yellow-400">
+                    <span className="font-mono font-black text-sm px-2.5 py-1 rounded-lg bg-green-200/90 text-green-950 border border-green-300">
                       {storedRef.toUpperCase()}
                     </span>
-                    <span className="text-xs font-black text-green-800 bg-green-100 px-2 py-0.5 rounded-full">
-                      {REFERRAL_DISCOUNT_PERCENT}% OFF
-                    </span>
                   </div>
-                  <p className="text-xs text-amber-900 font-medium">
-                    {isReferralActive
-                      ? `Claim ${REFERRAL_DISCOUNT_PERCENT}% referral discount! You can also apply normal coupons as usual.`
-                      : `Affiliate referral code linked. (${REFERRAL_DISCOUNT_PERCENT}% discount eligible till ${REFERRAL_DISCOUNT_EXPIRY_LABEL} only).`}
+                  <p className="text-xs text-green-900 font-medium">
+                    Affiliate referral code linked. You can also apply normal coupons as usual.
                   </p>
                 </div>
 
@@ -275,9 +266,9 @@ export function CouponSelectionModal({
                     type="button"
                     disabled={isApplying}
                     onClick={() => handleSelectCoupon(storedRef.toUpperCase())}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-black text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-black text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5"
                   >
-                    <span>Claim {REFERRAL_DISCOUNT_PERCENT}% Discount</span>
+                    <span>Apply Partner Code</span>
                     <ArrowRight size={14} />
                   </button>
                 </div>
@@ -299,7 +290,7 @@ export function CouponSelectionModal({
               <div className="text-center py-8 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
                 <ShoppingBag className="mx-auto text-gray-300 mb-2" size={36} />
                 <p className="text-xs sm:text-sm text-gray-600 font-medium">No coupons active right now.</p>
-                <p className="text-xs text-gray-400 mt-0.5">Check back soon for festive discount codes!</p>
+                <p className="text-xs text-gray-400 mt-0.5">Check back soon for new discount codes!</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -400,7 +391,7 @@ export function CouponSelectionModal({
 
         {/* Modal Footer */}
         <div className="p-3.5 sm:p-4 bg-gray-50 border-t border-gray-100 text-center text-xs text-gray-500">
-          Affiliate referral codes and festive coupons are active till the end of the festival season (Dussehra & Diwali)!
+          Apply coupons or referral codes to get the best discounts on your order.
         </div>
       </div>
     </div>
