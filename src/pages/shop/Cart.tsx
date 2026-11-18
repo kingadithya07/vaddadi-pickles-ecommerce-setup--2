@@ -410,10 +410,24 @@ export function Cart() {
                 </span>
               </div>
 
-              {shipping > 0 && subtotal < 1000 && (
+              {subtotal < 1000 && (
                 <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs">
                   <p className="font-semibold flex items-center gap-1">
-                    <span>🚚</span> Add ₹{(1000 - subtotal).toFixed(0)} more for FREE All-India Shipping!
+                    <span>🚚</span> Add ₹{(1000 - subtotal).toFixed(0)} more for FREE Vizag Delivery, or ₹{(1500 - subtotal).toFixed(0)} for Rest of India!
+                  </p>
+                </div>
+              )}
+              {subtotal >= 1000 && subtotal < 1500 && (
+                <div className="p-2.5 rounded-xl bg-green-50 border border-green-200 text-green-900 text-xs">
+                  <p className="font-semibold flex items-center gap-1">
+                    <span>🎉</span> FREE Delivery in Visakhapatnam! (Add ₹{(1500 - subtotal).toFixed(0)} more for Rest of India)
+                  </p>
+                </div>
+              )}
+              {subtotal >= 1500 && (
+                <div className="p-2.5 rounded-xl bg-green-50 border border-green-200 text-green-900 text-xs">
+                  <p className="font-semibold flex items-center gap-1">
+                    <span>🎉</span> FREE Delivery unlocked all over India!
                   </p>
                 </div>
               )}

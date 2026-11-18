@@ -188,7 +188,7 @@ export function Home() {
               </div>
               <div>
                 <h3 className="font-semibold text-base md:text-lg mb-1 md:mb-2">Free Delivery</h3>
-                <p className="text-xs sm:text-sm md:text-base text-gray-600">Free shipping on orders above ₹1000</p>
+                <p className="text-xs sm:text-sm md:text-base text-gray-600">Free delivery in Visakhapatnam above ₹1000 & Rest of India above ₹1500</p>
               </div>
             </div>
             <div className="bg-white p-4 md:p-6 rounded-xl shadow-md text-center flex flex-row md:flex-col items-center text-left md:text-center gap-4 md:gap-0">

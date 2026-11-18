@@ -6,7 +6,7 @@ import { useStore } from '@/store';
 import { Order, Address, UserAddress } from '@/types';
 import { statesAndCities } from '@/data/locations';
 
-import { useCartTotals } from '@/hooks';
+import { useCartTotals, isVisakhapatnam } from '@/hooks';
 import { lookupPincode, PostOfficeBranch } from '@/utils';
 import { sendTelegramNotification, supabase, launchYoupiPayment, isYoupiConfigured, loadYoupiScript } from '@/lib';
 import { formatPhoneNumber } from '@/utils';
@@ -29,17 +29,6 @@ export function Checkout() {
     updateUserAddress,
   } = useStore();
   const navigate = useNavigate();
-  const {
-    subtotal,
-    discount,
-    couponDiscount,
-    referralDiscount,
-    isRefDiscountActive,
-    total,
-    shipping,
-    displayAmount,
-    displayAmountWhole,
-  } = useCartTotals();
 
   const [checkoutCouponCode, setCheckoutCouponCode] = useState('');
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
@@ -132,6 +121,23 @@ export function Checkout() {
   const [customBranchName, setCustomBranchName] = useState('');
 
   const lastLookedUpPinRef = useRef<string>(user?.address?.pincode || '');
+
+  const currentDestinationCity = useNewAddress
+    ? newAddress.city
+    : (currentSelectedSavedAddress?.city || user?.address?.city || '');
+
+  const {
+    subtotal,
+    discount,
+    couponDiscount,
+    referralDiscount,
+    isRefDiscountActive,
+    total,
+    shipping,
+    freeDeliveryThreshold,
+    displayAmount,
+    displayAmountWhole,
+  } = useCartTotals(currentDestinationCity);
 
   const handleEditSavedAddress = (addr: UserAddress) => {
     const hasCities = statesAndCities[addr.state];
@@ -578,7 +584,14 @@ export function Checkout() {
                 </div>
               )}
               <div className="flex justify-between text-gray-600">
-                <span>Shipping:</span>
+                <span className="flex items-center gap-1.5">
+                  <span>Shipping:</span>
+                  {shipping === 0 && (
+                    <span className="text-[10px] text-green-700 bg-green-50 font-semibold px-1.5 py-0.5 rounded border border-green-200">
+                      {isVisakhapatnam(currentDestinationCity) ? 'Vizag Free Delivery' : 'All-India Free Delivery'}
+                    </span>
+                  )}
+                </span>
                 <span>{shipping === 0 ? 'FREE' : `₹${shipping}.00`}</span>
               </div>
             </div>
@@ -1634,9 +1647,23 @@ export function Checkout() {
                 </div>
               )}
               <div className="flex justify-between text-gray-600">
-                <span>Shipping</span>
+                <span className="flex items-center gap-1.5">
+                  <span>Shipping</span>
+                  {shipping === 0 && (
+                    <span className="text-[10px] text-green-700 bg-green-50 font-semibold px-1.5 py-0.5 rounded border border-green-200">
+                      {isVisakhapatnam(currentDestinationCity) ? 'Vizag Free' : 'Free Delivery'}
+                    </span>
+                  )}
+                </span>
                 <span className="font-semibold">{shipping === 0 ? 'FREE' : `₹${shipping}.00`}</span>
               </div>
+              {shipping > 0 && (
+                <div className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-xs">
+                  <p className="font-medium">
+                    🚚 Add ₹{(freeDeliveryThreshold - subtotal).toFixed(0)} more for FREE Delivery {isVisakhapatnam(currentDestinationCity) ? 'in Visakhapatnam' : 'across Rest of India'}!
+                  </p>
+                </div>
+              )}
               <div className="flex justify-between text-lg sm:text-xl font-black text-gray-900 border-t border-gray-100 pt-2.5">
                 <span>Total Payable</span>
                 <span className="text-green-700">₹{displayAmount}</span>
