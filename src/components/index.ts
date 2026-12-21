@@ -18,9 +18,9 @@ export * from './common/ErrorBoundary';
 export * from './common/ProtectedRoute';
 export * from './common/WhatsAppButton';
 export * from './common/PWAInstallPrompt';
-export * from './common/WelcomePopup';
 export * from './common/AffiliatePromoToast';
 export * from './common/FeedbackWidget';
+export * from './common/ConfirmModal';
 
 // Admin
 export * from './admin/AdminAffiliates';

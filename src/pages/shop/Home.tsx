@@ -4,6 +4,43 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ProductCard, CategoryShareModal, CategoryData, CATEGORIES_DATA } from '@/components';
 import { useStore } from '@/store';
+import { supabase } from '@/lib';
+
+interface TestimonialItem {
+  id: string;
+  quote: string;
+  name: string;
+  subtitle: string;
+  rating: number;
+  initial: string;
+}
+
+const FALLBACK_TESTIMONIALS: TestimonialItem[] = [
+  {
+    id: 'fallback-1',
+    quote: "The Mango Pickle reminds me of my grandmother's recipe. Balanced spices, rich oil, and unmistakable homemade taste!",
+    name: 'Sneha R.',
+    subtitle: 'Hyderabad • Verified Buyer',
+    rating: 5,
+    initial: 'S',
+  },
+  {
+    id: 'fallback-2',
+    quote: 'I tried the Tomato Pickle and it was a burst of flavors. Packaging arrived spotless and super fast.',
+    name: 'Arjun K.',
+    subtitle: 'Bangalore • Verified Buyer',
+    rating: 5,
+    initial: 'A',
+  },
+  {
+    id: 'fallback-3',
+    quote: 'Gongura Pickle hits the exact right tanginess and heat. Heaven with hot steamed rice and ghee.',
+    name: 'Priya M.',
+    subtitle: 'Chennai • Verified Buyer',
+    rating: 5,
+    initial: 'P',
+  },
+];
 
 export function Home() {
   const location = useLocation();
@@ -11,6 +48,36 @@ export function Home() {
   const products = useStore((state) => state.products);
   const combos = useStore((state) => state.combos);
   const [sharingCategory, setSharingCategory] = useState<CategoryData | null>(null);
+  const [liveTestimonials, setLiveTestimonials] = useState<TestimonialItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from('reviews')
+      .select('id, user_name, rating, comment, created_at')
+      .gte('rating', 4)
+      .order('created_at', { ascending: false })
+      .limit(3)
+      .then(({ data, error }) => {
+        if (!active || error || !data || data.length === 0) return;
+        const mapped = data
+          .filter((r) => r.comment && r.comment.trim().length > 10)
+          .map((r) => ({
+            id: r.id,
+            quote: r.comment.trim(),
+            name: r.user_name || 'Verified Customer',
+            subtitle: 'Verified Buyer',
+            rating: Math.max(1, Math.min(5, Number(r.rating) || 5)),
+            initial: (r.user_name || 'V').trim().charAt(0).toUpperCase(),
+          }));
+        if (mapped.length > 0) {
+          setLiveTestimonials(mapped);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
@@ -81,26 +148,12 @@ export function Home() {
     });
   }, [combos]);
 
-  const testimonials = [
-    {
-      quote: "The Mango Pickle reminds me of my grandmother's recipe. Balanced spices, rich oil, and unmistakable homemade taste!",
-      name: 'Sneha R.',
-      city: 'Hyderabad',
-      initial: 'S',
-    },
-    {
-      quote: 'I tried the Tomato Pickle and it was a burst of flavors. Packaging arrived spotless and super fast.',
-      name: 'Arjun K.',
-      city: 'Bangalore',
-      initial: 'A',
-    },
-    {
-      quote: 'Gongura Pickle hits the exact right tanginess and heat. Heaven with hot steamed rice and ghee.',
-      name: 'Priya M.',
-      city: 'Chennai',
-      initial: 'P',
-    },
-  ];
+  const testimonials = useMemo(() => {
+    if (liveTestimonials.length >= 3) return liveTestimonials.slice(0, 3);
+    if (liveTestimonials.length === 0) return FALLBACK_TESTIMONIALS;
+    const needed = 3 - liveTestimonials.length;
+    return [...liveTestimonials, ...FALLBACK_TESTIMONIALS.slice(0, needed)];
+  }, [liveTestimonials]);
 
   return (
     <div className="bg-[#FAF6F0]">
@@ -385,26 +438,30 @@ export function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {testimonials.map((t) => (
               <div
-                key={t.name}
+                key={t.id}
                 className="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col justify-between"
               >
                 <div>
                   <div className="flex gap-0.5 mb-3">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={15} className="text-amber-500 fill-amber-500" />
+                      <Star
+                        key={i}
+                        size={15}
+                        className={i < t.rating ? 'text-amber-500 fill-amber-500' : 'text-stone-300'}
+                      />
                     ))}
                   </div>
-                  <p className="text-stone-700 text-sm leading-relaxed mb-5">
+                  <p className="text-stone-700 text-sm leading-relaxed mb-5 line-clamp-4">
                     &ldquo;{t.quote}&rdquo;
                   </p>
                 </div>
                 <div className="flex items-center gap-3 pt-3 border-t border-stone-100">
-                  <div className="w-9 h-9 rounded-full bg-[#1B4332] text-amber-200 flex items-center justify-center font-bold text-sm">
+                  <div className="w-9 h-9 rounded-full bg-[#1B4332] text-amber-200 flex items-center justify-center font-bold text-sm shrink-0">
                     {t.initial}
                   </div>
-                  <div>
-                    <h4 className="font-bold text-stone-900 text-sm">{t.name}</h4>
-                    <p className="text-xs text-stone-500">{t.city} • Verified Buyer</p>
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-stone-900 text-sm truncate">{t.name}</h4>
+                    <p className="text-xs text-stone-500 truncate">{t.subtitle}</p>
                   </div>
                 </div>
               </div>

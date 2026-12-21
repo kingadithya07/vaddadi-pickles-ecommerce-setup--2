@@ -1,8 +1,14 @@
 
 import { ShieldCheck, Leaf, Heart } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { useStore } from '@/store';
 
 export function AboutUs() {
+  const products = useStore((state) => state.products);
+  const storyImage =
+    products.find((p) => p.image && (p.image.startsWith('http') || p.image.startsWith('/')))?.image ||
+    '/logo.png';
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
       <Helmet>
@@ -19,9 +25,9 @@ export function AboutUs() {
       <div className="grid md:grid-cols-2 gap-6 sm:gap-10 lg:gap-12 items-center mb-12 sm:mb-16">
         <div>
           <img 
-            src="https://images.unsplash.com/photo-1596683741846-9d32b842323f?q=80&w=2069&auto=format&fit=crop" 
-            alt="Traditional Indian Spices and Pickles" 
-            className="rounded-2xl shadow-lg w-full aspect-[4/3] sm:aspect-[16/10] lg:h-[400px] lg:aspect-auto object-cover"
+            src={storyImage}
+            alt="Vaddadi Pickles handcrafted homemade jar" 
+            className="rounded-2xl shadow-lg w-full aspect-[4/3] sm:aspect-[16/10] lg:h-[400px] lg:aspect-auto object-cover bg-[#F2EBE0] border border-stone-200"
           />
         </div>
         <div>

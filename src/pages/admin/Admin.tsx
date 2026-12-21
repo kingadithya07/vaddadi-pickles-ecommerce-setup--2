@@ -14,7 +14,7 @@ import {
 import { useStore } from '@/store';
 import { Order, Coupon, Product, ProductVariant, ComboProduct, canTransitionOrderStatus } from '@/types';
 import { TRACKING_CARRIERS, sanitizeHtml, lookupPincode, formatPhoneNumber, getAddress3Lines, formatStreetAddress } from '@/utils';
-import { AdminAffiliates } from '@/components';
+import { AdminAffiliates, ConfirmModal } from '@/components';
 import { supabase } from '@/lib';
 import toast from 'react-hot-toast';
 
@@ -90,6 +90,12 @@ export function Admin() {
   const totalVisits = useStore((state) => state.totalVisits);
   const fetchDailyVisits = useStore((state) => state.fetchDailyVisits);
   const [totalAffiliatePayout, setTotalAffiliatePayout] = useState(0);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    message: string;
+    confirmLabel?: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   useEffect(() => {
     fetchDailyVisits();
@@ -1365,11 +1371,14 @@ Thank you for choosing Vaddadi Pickles!`;
                               <span className="text-xs text-gray-400 italic">No phone</span>
                             )}
                             <button
-                              onClick={() => {
-                                if (window.confirm(`Delete / clear this abandoned cart for ${cartInfo.name}?`)) {
-                                  clearAbandonedCart(cartInfo.id);
-                                }
-                              }}
+                              onClick={() =>
+                                setConfirmDialog({
+                                  title: 'Delete Abandoned Cart',
+                                  message: `Delete / clear this abandoned cart for ${cartInfo.name}?`,
+                                  confirmLabel: 'Delete',
+                                  onConfirm: () => clearAbandonedCart(cartInfo.id),
+                                })
+                              }
                               title="Delete this demo/abandoned cart"
                               className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg transition"
                             >
@@ -2664,12 +2673,17 @@ Thank you for choosing Vaddadi Pickles!`;
                           Approve
                         </button>
                         <button
-                          onClick={() => {
-                            if (window.confirm('Reject payment and mark this order as cancelled?')) {
-                              updatePaymentStatus(order.id, 'rejected');
-                              sendWhatsAppUpdate(order, 'cancelled');
-                            }
-                          }}
+                          onClick={() =>
+                            setConfirmDialog({
+                              title: 'Reject Payment',
+                              message: 'Reject this payment and mark the order as cancelled?',
+                              confirmLabel: 'Reject & Cancel',
+                              onConfirm: () => {
+                                updatePaymentStatus(order.id, 'rejected');
+                                sendWhatsAppUpdate(order, 'cancelled');
+                              },
+                            })
+                          }
                           className="flex items-center justify-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition flex-1 sm:flex-none"
                         >
                           <XCircle size={18} />
@@ -2909,11 +2923,14 @@ Thank you for choosing Vaddadi Pickles!`;
                               {coupon.active ? 'Deactivate' : 'Activate'}
                             </button>
                             <button
-                              onClick={() => {
-                                if (window.confirm(`Are you sure you want to delete coupon ${coupon.code}?`)) {
-                                  deleteCoupon(coupon.code);
-                                }
-                              }}
+                              onClick={() =>
+                                setConfirmDialog({
+                                  title: 'Delete Coupon',
+                                  message: `Are you sure you want to delete coupon ${coupon.code}?`,
+                                  confirmLabel: 'Delete',
+                                  onConfirm: () => deleteCoupon(coupon.code),
+                                })
+                              }
                               className="p-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg transition"
                               title="Delete Coupon"
                             >
@@ -2953,11 +2970,14 @@ Thank you for choosing Vaddadi Pickles!`;
                         {coupon.active ? 'Stop' : 'Start'}
                       </button>
                       <button
-                        onClick={() => {
-                          if (window.confirm(`Are you sure you want to delete coupon ${coupon.code}?`)) {
-                            deleteCoupon(coupon.code);
-                          }
-                        }}
+                        onClick={() =>
+                          setConfirmDialog({
+                            title: 'Delete Coupon',
+                            message: `Are you sure you want to delete coupon ${coupon.code}?`,
+                            confirmLabel: 'Delete',
+                            onConfirm: () => deleteCoupon(coupon.code),
+                          })
+                        }
                         className="px-2 py-1.5 bg-red-100 text-red-700 rounded-lg"
                       >
                         <Trash2 size={14} />
@@ -3096,6 +3116,16 @@ Thank you for choosing Vaddadi Pickles!`;
         )}
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(confirmDialog)}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message || ''}
+        confirmLabel={confirmDialog?.confirmLabel || 'Confirm'}
+        variant="danger"
+        onConfirm={() => confirmDialog?.onConfirm()}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   );
 }

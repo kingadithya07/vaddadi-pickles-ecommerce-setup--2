@@ -264,7 +264,7 @@ export function AffiliateDashboard() {
           </div>
 
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center">
-            <div className="p-3 rounded-full bg-purple-100 text-purple-600 mr-4">
+            <div className="p-3 rounded-full bg-amber-100 text-amber-800 mr-4">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
@@ -405,7 +405,7 @@ export function AffiliateDashboard() {
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
                               sale.status === 'approved' ? 'bg-green-100 text-green-800' :
-                              sale.status === 'paid' ? 'bg-purple-100 text-purple-800' :
+                              sale.status === 'paid' ? 'bg-emerald-100 text-[#1B4332]' :
                               sale.status === 'cancelled' ? 'bg-red-100 text-red-800' :
                               'bg-yellow-100 text-yellow-800'
                             }`}>
@@ -462,7 +462,7 @@ export function AffiliateDashboard() {
                               </span>
                             )}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-purple-600">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-[#1B4332]">
                             {payout.transaction_id || '-'}
                           </td>
                         </tr>

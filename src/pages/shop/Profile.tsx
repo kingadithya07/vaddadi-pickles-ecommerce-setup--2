@@ -7,6 +7,7 @@ import { statesAndCities } from '@/data/locations';
 import { lookupPincode, formatPhoneNumber, SITE_URL } from '@/utils';
 import { supabase } from '@/lib';
 import { Link as RouterLink } from 'react-router-dom';
+import { ConfirmModal } from '@/components';
 import toast from 'react-hot-toast';
 
 export function Profile() {
@@ -39,6 +40,7 @@ export function Profile() {
 
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [copySuccess, setCopySuccess] = useState(false);
+  const [addressToDelete, setAddressToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -227,9 +229,7 @@ export function Profile() {
   };
 
   const handleDeleteAddress = (addressId: string) => {
-    if (confirm('Are you sure you want to delete this address?')) {
-      deleteUserAddress(addressId);
-    }
+    setAddressToDelete(addressId);
   };
 
   const handleSetDefault = (addressId: string) => {
@@ -849,6 +849,18 @@ export function Profile() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={Boolean(addressToDelete)}
+        title="Delete Address"
+        message="Are you sure you want to delete this saved delivery address?"
+        confirmLabel="Delete"
+        variant="danger"
+        onConfirm={() => {
+          if (addressToDelete) deleteUserAddress(addressToDelete);
+        }}
+        onCancel={() => setAddressToDelete(null)}
+      />
     </div>
   );
 }

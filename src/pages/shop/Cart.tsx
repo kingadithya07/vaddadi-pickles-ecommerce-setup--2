@@ -20,10 +20,12 @@ import { CouponSelectionModal } from '@/components';
 export function Cart() {
   const {
     cart,
+    products,
     user,
     coupons,
     appliedCoupon,
     appliedReferralCode,
+    addToCart,
     updateQuantity,
     removeFromCart,
     applyCoupon,
@@ -45,6 +47,22 @@ export function Cart() {
 
   const activeCoupons = useMemo(() => coupons.filter((c) => c.active), [coupons]);
   const eligibleCoupons = useMemo(() => activeCoupons.filter((c) => subtotal >= c.minOrder), [activeCoupons, subtotal]);
+
+  const upsellItems = useMemo(() => {
+    const cartIds = new Set(cart.map((c) => String(c.product.id)));
+    return products
+      .filter((p) => {
+        const stock = (p.variants || []).reduce((sum, v) => sum + v.stock, 0);
+        return p.inStock && stock > 0 && !cartIds.has(String(p.id)) && p.variants?.length > 0;
+      })
+      .sort((a, b) => {
+        const aPair = ['fryums', 'powders'].includes(a.category.toLowerCase()) ? 0 : 1;
+        const bPair = ['fryums', 'powders'].includes(b.category.toLowerCase()) ? 0 : 1;
+        if (aPair !== bPair) return aPair - bPair;
+        return (b.bestSeller ? 1 : 0) - (a.bestSeller ? 1 : 0);
+      })
+      .slice(0, 4);
+  }, [products, cart]);
 
   const [storedRefCode] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
@@ -480,6 +498,61 @@ export function Cart() {
           </div>
         </div>
       </div>
+
+      {/* Pair With Your Pickle Upsell Row */}
+      {upsellItems.length > 0 && (
+        <section className="mt-10 sm:mt-12 pt-8 border-t border-stone-200/80">
+          <div className="flex items-end justify-between mb-4 gap-2">
+            <div>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1B4332]">
+                Pair With Your Pickle
+              </h2>
+              <p className="text-xs sm:text-sm text-stone-500">
+                Complete your meal with crispy fryums &amp; aromatic podis
+              </p>
+            </div>
+            <Link to="/products" className="text-xs sm:text-sm font-bold text-[#1B4332] hover:text-amber-700 underline shrink-0">
+              See all
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {upsellItems.map((item) => {
+              const firstVariant = item.variants.find((v) => v.stock > 0) || item.variants[0];
+              if (!firstVariant) return null;
+              return (
+                <div
+                  key={item.id}
+                  className="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-3 flex gap-3 items-center hover:shadow-md transition"
+                >
+                  <div className="w-16 h-16 rounded-xl bg-[#F2EBE0] overflow-hidden shrink-0 flex items-center justify-center">
+                    {item.image.startsWith('http') || item.image.startsWith('/') ? (
+                      <img src={item.image} alt={item.name} loading="lazy" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-2xl">{item.image}</span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xs sm:text-sm font-bold text-stone-900 line-clamp-1">
+                      {item.name}
+                    </h3>
+                    <p className="text-[11px] text-stone-500">{firstVariant.weight}</p>
+                    <div className="flex items-center justify-between gap-2 mt-1.5">
+                      <span className="text-sm font-extrabold text-[#1B4332]">₹{firstVariant.price}</span>
+                      <button
+                        type="button"
+                        onClick={() => addToCart(item, firstVariant, 1, false)}
+                        className="px-2.5 py-1 rounded-lg bg-[#1B4332] hover:bg-[#2D6A4F] text-amber-50 text-[11px] font-bold transition active:scale-95"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Mobile Sticky Floating Bottom Checkout Bar (Optimized for Small Screens) */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 sm:px-4 pt-3 safe-pb-bar shadow-[0_-4px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-2.5 sm:gap-3">

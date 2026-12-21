@@ -45,10 +45,7 @@ export function PWAInstallPrompt() {
     setDeferredPrompt(null);
     setShowPrompt(false);
     
-    if (outcome === 'accepted') {
-      console.log('User accepted the A2HS prompt');
-    } else {
-      console.log('User dismissed the A2HS prompt');
+    if (outcome !== 'accepted') {
       localStorage.setItem('pwa_prompt_dismissed', Date.now().toString());
     }
   };

@@ -86,7 +86,7 @@ export function ComboDetailsModal({ product, isOpen, onClose }: ComboDetailsModa
           <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
             <button
               onClick={() => setIsShareModalOpen(true)}
-              className="p-2 bg-white/90 hover:bg-white text-gray-700 hover:text-purple-600 rounded-full transition-colors shadow-sm"
+              className="p-2 bg-white/90 hover:bg-white text-stone-700 hover:text-[#1B4332] rounded-full transition-colors shadow-sm"
               title="Share Combo"
               aria-label="Share Combo"
             >
@@ -143,7 +143,7 @@ export function ComboDetailsModal({ product, isOpen, onClose }: ComboDetailsModa
                   <span className="text-2xl font-bold text-green-600">₹{combo.comboPrice}</span>
                   <span className="text-sm text-gray-400 line-through">₹{combo.originalPrice}</span>
                   {combo.originalPrice > combo.comboPrice && (
-                    <span className="text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">
                       Save ₹{combo.originalPrice - combo.comboPrice}
                     </span>
                   )}

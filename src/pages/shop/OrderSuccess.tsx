@@ -47,9 +47,19 @@ export function OrderSuccess() {
             </div>
             <div className="flex justify-between items-center mb-4">
               <span className="text-gray-600">Payment Status:</span>
-              <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
-                Awaiting Approval
-              </span>
+              {order.paymentStatus === 'approved' ? (
+                <span className="bg-emerald-100 text-[#1B4332] px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+                  Approved
+                </span>
+              ) : order.paymentStatus === 'rejected' ? (
+                <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+                  Rejected
+                </span>
+              ) : (
+                <span className="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+                  Awaiting Approval
+                </span>
+              )}
             </div>
 
             {order.items.filter(i => i.isFreeGift).length > 0 && (
@@ -67,9 +77,12 @@ export function OrderSuccess() {
               </div>
             )}
             <div className="border-t pt-4 mt-4">
-              <p className="text-sm text-gray-500">
-                ⏳ Your order will be processed once the admin verifies your payment. 
-                You will receive updates on WhatsApp.
+              <p className="text-sm text-gray-600">
+                {order.paymentStatus === 'approved'
+                  ? '✅ Your payment is confirmed and your order is being prepared. You will receive tracking updates on WhatsApp.'
+                  : order.paymentStatus === 'rejected'
+                  ? '❌ Payment could not be verified. Please contact us on WhatsApp with your Order ID if you need help.'
+                  : '⏳ Your order will be processed once the admin verifies your payment. You will receive updates on WhatsApp.'}
               </p>
             </div>
           </div>

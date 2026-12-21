@@ -185,7 +185,7 @@ export function AdminAffiliates() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3 mb-6">
-        <Network className="text-purple-600" size={28} />
+        <Network className="text-[#1B4332]" size={28} />
         <h2 className="text-xl md:text-2xl font-bold text-gray-800">Affiliate Management</h2>
       </div>
 
@@ -253,7 +253,7 @@ export function AdminAffiliates() {
                       <div className="font-semibold text-gray-800">{req.affiliates?.profiles?.name || 'Unknown'}</div>
                       <div className="text-sm text-gray-500">{req.affiliates?.profiles?.phone || 'No Phone'}</div>
                       {req.affiliates?.payment_upi && (
-                        <div className="text-xs font-mono text-purple-600 mt-1 bg-purple-50 inline-block px-2 py-0.5 rounded border border-purple-100">
+                        <div className="text-xs font-mono text-[#1B4332] mt-1 bg-emerald-50 inline-block px-2 py-0.5 rounded border border-emerald-200">
                           UPI: {req.affiliates.payment_upi}
                         </div>
                       )}
@@ -278,13 +278,13 @@ export function AdminAffiliates() {
                             <h4 className="font-semibold text-gray-800 mb-3 text-sm">Approve Request</h4>
                             <div className="space-y-3">
                               {req.affiliates?.payment_upi && (
-                                <div className="flex flex-col items-center justify-center p-3 bg-purple-50 rounded-lg border border-purple-100 mb-2">
+                                <div className="flex flex-col items-center justify-center p-3 bg-[#FAF6F0] rounded-lg border border-stone-200 mb-2">
                                   <img 
                                     src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(`upi://pay?pa=${req.affiliates.payment_upi}&pn=Vaddadi Affiliate&am=${payoutForm.amount}&cu=INR`)}`}
                                     alt="UPI QR Code" 
                                     className="w-24 h-24 rounded shadow-sm bg-white p-1"
                                   />
-                                  <p className="text-[10px] text-purple-700 mt-2 font-medium text-center">Scan with any UPI app to pay ₹{payoutForm.amount}</p>
+                                  <p className="text-[10px] text-[#1B4332] mt-2 font-medium text-center">Scan with any UPI app to pay ₹{payoutForm.amount}</p>
                                 </div>
                               )}
                               <div>
@@ -382,13 +382,13 @@ export function AdminAffiliates() {
                         <div className="font-semibold text-gray-800">{affiliate.profiles?.name || 'Unknown'}</div>
                         <div className="text-sm text-gray-500">{affiliate.profiles?.phone || 'No Phone'}</div>
                         {affiliate.payment_upi && (
-                          <div className="text-xs font-mono text-purple-600 mt-1 bg-purple-50 inline-block px-2 py-0.5 rounded border border-purple-100">
+                          <div className="text-xs font-mono text-[#1B4332] mt-1 bg-emerald-50 inline-block px-2 py-0.5 rounded border border-emerald-200">
                             UPI: {affiliate.payment_upi}
                           </div>
                         )}
                       </td>
                       <td className="p-4 md:p-6">
-                        <div className="inline-flex items-center px-2.5 py-1 rounded-md bg-purple-50 text-purple-700 font-mono text-sm mb-1">
+                        <div className="inline-flex items-center px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-mono text-sm mb-1">
                           {affiliate.referral_code}
                         </div>
                         <div className="text-sm text-gray-500">{affiliate.commission_rate}% Commission</div>
@@ -421,13 +421,13 @@ export function AdminAffiliates() {
                                 <h4 className="font-semibold text-gray-800 mb-3 text-sm">Payout Details</h4>
                                 <div className="space-y-3">
                                   {affiliate.payment_upi && (
-                                    <div className="flex flex-col items-center justify-center p-3 bg-purple-50 rounded-lg border border-purple-100 mb-2">
+                                    <div className="flex flex-col items-center justify-center p-3 bg-[#FAF6F0] rounded-lg border border-stone-200 mb-2">
                                       <img 
                                         src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(`upi://pay?pa=${affiliate.payment_upi}&pn=Vaddadi Affiliate&am=${payoutForm.amount}&cu=INR`)}`}
                                         alt="UPI QR Code" 
                                         className="w-24 h-24 rounded shadow-sm bg-white p-1"
                                       />
-                                      <p className="text-[10px] text-purple-700 mt-2 font-medium text-center">Scan with any UPI app to pay ₹{payoutForm.amount}</p>
+                                      <p className="text-[10px] text-[#1B4332] mt-2 font-medium text-center">Scan with any UPI app to pay ₹{payoutForm.amount}</p>
                                     </div>
                                   )}
                                   <div>
