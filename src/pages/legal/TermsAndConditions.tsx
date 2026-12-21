@@ -80,6 +80,7 @@ export function TermsAndConditions() {
                         </h3>
                         <ul className="list-disc list-inside space-y-2">
                             <li>We ship orders within India.</li>
+                            <li>Free delivery applies on orders above ₹1000 in Visakhapatnam (Uber/Rapido parcel) and above ₹1500 across the Rest of India (courier partner). Orders below these thresholds have a flat ₹50 delivery fee.</li>
                             <li>Delivery timelines may vary based on location and courier availability.</li>
                             <li>Delays caused by courier services, weather, or unforeseen circumstances are beyond our control.</li>
                         </ul>

@@ -577,12 +577,11 @@ export const useStore = create<StoreState>()(
       },
 
       addCoupon: async (coupon) => {
-        console.log('Attempting to add coupon:', coupon);
         const trimmedCode = coupon.code.trim().toUpperCase();
         const newCoupon = { ...coupon, code: trimmedCode };
 
         set({ coupons: [...get().coupons, newCoupon] });
-        const { data, error } = await supabase.from('coupons').insert({
+        const { error } = await supabase.from('coupons').insert({
           code: trimmedCode,
           discount: coupon.discount,
           type: coupon.type,
@@ -593,13 +592,10 @@ export const useStore = create<StoreState>()(
         if (error) {
           console.error('Error adding coupon to Supabase:', error);
           toast.error('Error adding coupon: ' + error.message);
-        } else {
-          console.log('Coupon added successfully to Supabase:', data);
         }
       },
 
       toggleCoupon: async (code) => {
-        console.log('Attempting to toggle coupon:', code);
         const coupons = get().coupons;
         const coupon = coupons.find(c => c.code === code);
         if (!coupon) return;
@@ -615,8 +611,6 @@ export const useStore = create<StoreState>()(
         if (error) {
           console.error('Error toggling coupon in Supabase:', error);
           toast.error('Error updating coupon: ' + error.message);
-        } else {
-          console.log('Coupon toggled successfully in Supabase');
         }
       },
 
@@ -631,9 +625,8 @@ export const useStore = create<StoreState>()(
 
       // Product actions
       addProduct: async (product) => {
-        console.log('Attempting to add product:', product);
         set({ products: [...get().products, product] });
-        const { data, error } = await supabase.from('products').insert({
+        const { error } = await supabase.from('products').insert({
           id: product.id,
           name: product.name,
           description: product.description,
@@ -650,19 +643,16 @@ export const useStore = create<StoreState>()(
         if (error) {
           console.error('Error adding product to Supabase:', error);
           toast.error('Error adding product: ' + error.message);
-        } else {
-          console.log('Product added successfully to Supabase:', data);
         }
       },
 
       updateProduct: async (product) => {
-        console.log('Attempting to update product:', product);
         set({
           products: get().products.map((p) =>
             p.id === product.id ? product : p
           ),
         });
-        const { data, error } = await supabase.from('products').update({
+        const { error } = await supabase.from('products').update({
           name: product.name,
           description: product.description,
           category: product.category,
@@ -678,13 +668,10 @@ export const useStore = create<StoreState>()(
         if (error) {
           console.error('Error updating product in Supabase:', error);
           toast.error('Error updating product: ' + error.message);
-        } else {
-          console.log('Product updated successfully in Supabase:', data);
         }
       },
 
       deleteProduct: async (productId) => {
-        console.log('Attempting to delete product:', productId);
         set({
           products: get().products.filter((p) => p.id !== productId),
         });
@@ -692,16 +679,13 @@ export const useStore = create<StoreState>()(
         if (error) {
           console.error('Error deleting product from Supabase:', error);
           toast.error('Error deleting product: ' + error.message);
-        } else {
-          console.log('Product deleted successfully from Supabase');
         }
       },
 
       // Combo actions
       addCombo: async (combo) => {
-        console.log('Attempting to add combo:', combo);
         set({ combos: [...get().combos, combo] });
-        const { data, error } = await supabase.from('products').insert({
+        const { error } = await supabase.from('products').insert({
           id: combo.id,
           name: combo.name,
           description: combo.description,
@@ -716,19 +700,16 @@ export const useStore = create<StoreState>()(
         if (error) {
           console.error('Error adding combo to Supabase:', error);
           toast.error('Error adding combo: ' + error.message);
-        } else {
-          console.log('Combo added successfully to Supabase:', data);
         }
       },
 
       updateCombo: async (combo) => {
-        console.log('Attempting to update combo:', combo);
         set({
           combos: get().combos.map((c) =>
             c.id === combo.id ? combo : c
           ),
         });
-        const { data, error } = await supabase.from('products').update({
+        const { error } = await supabase.from('products').update({
           name: combo.name,
           description: combo.description,
           image: combo.image,
@@ -742,13 +723,10 @@ export const useStore = create<StoreState>()(
         if (error) {
           console.error('Error updating combo in Supabase:', error);
           toast.error('Error updating combo: ' + error.message);
-        } else {
-          console.log('Combo updated successfully in Supabase:', data);
         }
       },
 
       deleteCombo: async (comboId) => {
-        console.log('Attempting to delete combo:', comboId);
         set({
           combos: get().combos.filter((c) => c.id !== comboId),
         });
@@ -756,8 +734,6 @@ export const useStore = create<StoreState>()(
         if (error) {
           console.error('Error deleting combo from Supabase:', error);
           toast.error('Error deleting combo: ' + error.message);
-        } else {
-          console.log('Combo deleted successfully from Supabase');
         }
       },
 
@@ -783,9 +759,7 @@ export const useStore = create<StoreState>()(
       // Settings actions
       updateSettings: async (settings) => {
         try {
-          console.log('Updating settings:', settings);
-
-          const { data, error } = await supabase.from('store_settings').update({
+          const { error } = await supabase.from('store_settings').update({
             business_address: settings.businessAddress,
             enable_cod: settings.enableCOD,
             enable_bank_transfer: settings.enableBankTransfer,
@@ -798,7 +772,6 @@ export const useStore = create<StoreState>()(
             throw error;
           }
 
-          console.log('Settings updated successfully in database:', data);
           set({ settings });
         } catch (error) {
           console.error('Failed to update settings:', error);

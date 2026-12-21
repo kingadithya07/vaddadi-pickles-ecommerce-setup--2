@@ -6,7 +6,7 @@ import {
 } from 'recharts';
 import {
   Package, Users, CreditCard, Tag, LayoutDashboard,
-  CheckCircle, XCircle, Clock, FileText, Printer,
+  Clock, FileText, Printer,
   MessageCircle, ChevronDown, ChevronUp, StickyNote,
   Plus, Trash2, ShoppingBag, Image, Settings, Edit, Eye, ShoppingCart, Repeat, ShoppingCart as CartIcon,
   Truck, TrendingUp, Network
@@ -14,7 +14,15 @@ import {
 import { useStore } from '@/store';
 import { Order, Coupon, Product, ProductVariant, ComboProduct, canTransitionOrderStatus } from '@/types';
 import { TRACKING_CARRIERS, sanitizeHtml, lookupPincode, formatPhoneNumber, getAddress3Lines, formatStreetAddress } from '@/utils';
-import { AdminAffiliates, ConfirmModal } from '@/components';
+import {
+  AdminAffiliates,
+  AdminSettingsTab,
+  AdminPaymentsTab,
+  AdminCouponsTab,
+  AdminFeedbackTab,
+  AdminAbandonedTab,
+  ConfirmModal,
+} from '@/components';
 import { supabase } from '@/lib';
 import toast from 'react-hot-toast';
 
@@ -30,26 +38,6 @@ const statusOptions: { value: Order['status']; label: string }[] = [
   { value: 'delivered', label: 'Delivered' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
-
-const getAbandonedItemPrice = (item: any): number => {
-  if (item?.variant?.price != null && !isNaN(Number(item.variant.price))) return Number(item.variant.price);
-  if (item?.price != null && !isNaN(Number(item.price))) return Number(item.price);
-  if (item?.product?.price != null && !isNaN(Number(item.product.price))) return Number(item.product.price);
-  return 0;
-};
-
-const getAbandonedItemQty = (item: any): number => {
-  const q = Number(item?.quantity);
-  return isNaN(q) || q <= 0 ? 1 : q;
-};
-
-const getAbandonedItemName = (item: any): string => {
-  return item?.product?.name || item?.name || item?.title || 'Pickle Item';
-};
-
-const getAbandonedItemWeight = (item: any): string => {
-  return item?.variant?.weight || item?.weight || '';
-};
 
 export function Admin() {
   const orders = useStore((state) => state.orders);
@@ -1272,241 +1260,21 @@ Thank you for choosing Vaddadi Pickles!`;
 
         {/* Abandoned Carts */}
         {activeTab === 'abandoned' && (
-          <div className="bg-white rounded-xl shadow-md overflow-hidden">
-            <div className="p-4 md:p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-              <div>
-                <h2 className="text-lg md:text-xl font-bold text-gray-800 flex items-center gap-2">
-                  <CartIcon className="text-orange-500" />
-                  Abandoned Carts
-                </h2>
-                <p className="text-xs text-gray-500 mt-0.5">Customers who added items to their cart but haven't placed an order yet.</p>
-              </div>
-              <button
-                onClick={() => {
-                  fetchAbandonedCarts();
-                  toast.success('Abandoned carts refreshed');
-                }}
-                className="text-xs bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg transition font-medium shadow-sm"
-              >
-                Refresh
-              </button>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-100">
-                  <tr>
-                    <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer</th>
-                    <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Items in Cart</th>
-                    <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Cart Total</th>
-                    <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Last Updated</th>
-                    <th className="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {abandonedCarts.map((cartInfo) => {
-                    const items = (Array.isArray(cartInfo?.cart) ? cartInfo.cart : []).filter(Boolean);
-                    const cartTotal = items.reduce((sum, item) => sum + getAbandonedItemPrice(item) * getAbandonedItemQty(item), 0);
-                    
-                    const handleRemind = () => {
-                      const phoneDigits = String(cartInfo?.phone || '').replace(/\D/g, '');
-                      const formattedPhone = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
-                      if (!formattedPhone) {
-                        toast.error('No phone number found for this customer');
-                        return;
-                      }
-
-                      const itemsList = items.map(item => {
-                        const name = getAbandonedItemName(item);
-                        const weight = getAbandonedItemWeight(item);
-                        const qty = getAbandonedItemQty(item);
-                        return `- ${name}${weight ? ` (${weight})` : ''} x${qty}`;
-                      }).join('\n');
-
-                      const customerName = cartInfo?.name || 'Customer';
-                      const msg = `Hi ${customerName}, you left some delicious pickles in your cart! 🥒\n\nComplete your order now at ${window.location.origin}/cart to get them delivered to you.\n\nItems:\n${itemsList || '- Selected pickles'}\n\nTotal: ₹${cartTotal}\n\n🌟 *Refer & Earn*: Did you know you can earn money by referring our products? Check your Affiliate Dashboard in your profile to share your link and get a 10% lifelong commission!`;
-                      window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(msg)}`, '_blank');
-                    };
-
-                    const itemNames = items.map(i => getAbandonedItemName(i)).filter(Boolean).join(', ');
-                    const hasPhone = Boolean(String(cartInfo?.phone || '').replace(/\D/g, ''));
-
-                    return (
-                      <tr key={cartInfo.id} className="hover:bg-gray-50 transition">
-                        <td className="px-4 md:px-6 py-4">
-                          <div className="font-medium text-gray-900 flex items-center gap-2">
-                            {cartInfo.name}
-                            {!hasPhone && (
-                              <span className="text-[10px] bg-amber-100 text-amber-700 font-medium px-2 py-0.5 rounded-full">
-                                Demo / No Phone
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-sm text-gray-500">{cartInfo.phone}</div>
-                          <div className="text-[11px] text-gray-400 font-mono mt-0.5">ID: {cartInfo.id.slice(0, 8)}...</div>
-                        </td>
-                        <td className="px-4 md:px-6 py-4">
-                          <div className="text-sm text-gray-600">
-                            {items.length} item(s)
-                          </div>
-                          <div className="text-xs text-gray-500 max-w-[200px] truncate" title={itemNames}>
-                            {itemNames || 'Items'}
-                          </div>
-                        </td>
-                        <td className="px-4 md:px-6 py-4">
-                          <span className="font-bold text-gray-900">₹{cartTotal}</span>
-                        </td>
-                        <td className="px-4 md:px-6 py-4 text-sm text-gray-600">
-                          {cartInfo.updatedAt ? new Date(cartInfo.updatedAt).toLocaleString() : 'N/A'}
-                        </td>
-                        <td className="px-4 md:px-6 py-4">
-                          <div className="flex items-center gap-2">
-                            {hasPhone ? (
-                              <button 
-                                onClick={handleRemind}
-                                className="bg-green-100 text-green-700 px-3 py-1.5 rounded-full text-sm font-medium hover:bg-green-200 transition"
-                              >
-                                Send Reminder
-                              </button>
-                            ) : (
-                              <span className="text-xs text-gray-400 italic">No phone</span>
-                            )}
-                            <button
-                              onClick={() =>
-                                setConfirmDialog({
-                                  title: 'Delete Abandoned Cart',
-                                  message: `Delete / clear this abandoned cart for ${cartInfo.name}?`,
-                                  confirmLabel: 'Delete',
-                                  onConfirm: () => clearAbandonedCart(cartInfo.id),
-                                })
-                              }
-                              title="Delete this demo/abandoned cart"
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg transition"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {abandonedCarts.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
-                        No abandoned carts found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <AdminAbandonedTab
+            abandonedCarts={abandonedCarts}
+            fetchAbandonedCarts={fetchAbandonedCarts}
+            clearAbandonedCart={clearAbandonedCart}
+            onRequestConfirm={setConfirmDialog}
+          />
         )}
 
         {/* Settings Tab */}
         {activeTab === 'settings' && (
-          <div className="max-w-2xl">
-            <h3 className="text-2xl font-bold text-gray-800 mb-6">Store Settings</h3>
-
-            <div className="bg-white rounded-xl shadow-md p-6 space-y-8">
-              {/* Merchant UPI ID */}
-              <div>
-                <label htmlFor="admin-upi-id" className="block text-lg font-semibold text-gray-800">
-                  Merchant UPI ID
-                </label>
-                <p className="text-gray-500 text-sm mt-1 mb-3">
-                  Used for the checkout QR code and GPay / PhonePe / Paytm deep links.
-                </p>
-                <input
-                  id="admin-upi-id"
-                  type="text"
-                  value={draftSettings.upiId || ''}
-                  onChange={(e) => {
-                    const val = e.target.value.trim();
-                    setDraftSettings(prev => ({ ...prev, upiId: val }));
-                  }}
-                  placeholder="e.g. paytm.s4bc2pb@pty"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg font-mono text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-                />
-              </div>
-
-              {/* COD Toggle */}
-              <div className="flex items-center justify-between border-t pt-8">
-                <div>
-                  <h4 className="text-lg font-semibold text-gray-800">Cash on Delivery (COD)</h4>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Enable or disable COD option for customers at checkout.
-                  </p>
-                </div>
-
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="sr-only peer"
-                    checked={draftSettings.enableCOD}
-                    onChange={() => {
-                      setDraftSettings(prev => ({ ...prev, enableCOD: !prev.enableCOD }));
-                    }}
-                  />
-                  <div className="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-600"></div>
-                </label>
-              </div>
-
-              {/* Bank Transfer Toggle */}
-              <div className="flex items-center justify-between border-t pt-8">
-                <div>
-                  <h4 className="text-lg font-semibold text-gray-800">Bank Transfer</h4>
-                  <p className="text-gray-500 text-sm mt-1">
-                    Enable or disable direct Bank Transfer option for customers.
-                  </p>
-                </div>
-
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="sr-only peer"
-                    checked={draftSettings.enableBankTransfer}
-                    onChange={() => {
-                      setDraftSettings(prev => ({ ...prev, enableBankTransfer: !prev.enableBankTransfer }));
-                    }}
-                  />
-                  <div className="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
-
-              <div className="mt-4 p-4 bg-gray-50 rounded-lg text-sm text-gray-600 space-y-2">
-                <p>
-                  COD Status: <span className={`font-semibold ${draftSettings.enableCOD ? 'text-green-600' : 'text-red-500'}`}>
-                    {draftSettings.enableCOD ? 'Enabled' : 'Disabled'}
-                  </span>
-                </p>
-                <p>
-                  Bank Transfer Status: <span className={`font-semibold ${draftSettings.enableBankTransfer ? 'text-blue-600' : 'text-red-500'}`}>
-                    {draftSettings.enableBankTransfer ? 'Enabled' : 'Disabled'}
-                  </span>
-                </p>
-              </div>
-
-              {/* Save Button */}
-              <div className="border-t pt-6">
-                <button
-                  onClick={async () => {
-                    if (!draftSettings.upiId || !draftSettings.upiId.includes('@')) {
-                      toast.error('Please enter a valid UPI ID (must include @)');
-                      return;
-                    }
-                    await updateSettings(draftSettings);
-                    toast.success('Settings saved successfully!');
-                  }}
-                  className="w-full bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition flex items-center justify-center gap-2"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M7.707 10.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V6h5a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2h5v5.586l-1.293-1.293zM9 4a1 1 0 012 0v2H9V4z" />
-                  </svg>
-                  Save Settings
-                </button>
-              </div>
-            </div>
-          </div>
+          <AdminSettingsTab
+            draftSettings={draftSettings}
+            setDraftSettings={setDraftSettings}
+            updateSettings={updateSettings}
+          />
         )}
 
         {/* Products Management */}
@@ -2657,69 +2425,12 @@ Thank you for choosing Vaddadi Pickles!`;
 
         {/* Payments */}
         {activeTab === 'payments' && (
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">Payment Approvals</h2>
-            {orders.filter((o) => o.paymentStatus === 'awaiting_approval').length === 0 ? (
-              <div className="bg-white rounded-xl shadow-md p-12 text-center">
-                <CheckCircle className="mx-auto text-green-300 mb-4" size={60} />
-                <p className="text-gray-500">No pending payment approvals</p>
-              </div>
-            ) : (
-              orders
-                .filter((o) => o.paymentStatus === 'awaiting_approval')
-                .map((order) => (
-                  <div key={order.id} className="bg-white rounded-xl shadow-md p-6">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                      <div>
-                        <p className="font-mono font-bold text-gray-800">{order.id}</p>
-                        <p className="text-sm text-gray-500">{order.userName} • {formatPhoneNumber(order.userPhone)}</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-sm text-gray-500">Transaction ID</p>
-                        <p className="font-mono font-bold text-blue-600">{order.transactionId}</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-sm text-gray-500">Amount</p>
-                        <p className="text-xl font-bold text-green-700">₹{order.finalAmount}</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="text-sm text-gray-500">Method</p>
-                        <p className="font-medium uppercase">{order.paymentMethod}</p>
-                      </div>
-                      <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                        <button
-                          onClick={() => {
-                            updatePaymentStatus(order.id, 'approved');
-                            sendWhatsAppUpdate(order, 'payment_approved');
-                          }}
-                          className="flex items-center justify-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex-1 sm:flex-none"
-                        >
-                          <CheckCircle size={18} />
-                          Approve
-                        </button>
-                        <button
-                          onClick={() =>
-                            setConfirmDialog({
-                              title: 'Reject Payment',
-                              message: 'Reject this payment and mark the order as cancelled?',
-                              confirmLabel: 'Reject & Cancel',
-                              onConfirm: () => {
-                                updatePaymentStatus(order.id, 'rejected');
-                                sendWhatsAppUpdate(order, 'cancelled');
-                              },
-                            })
-                          }
-                          className="flex items-center justify-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition flex-1 sm:flex-none"
-                        >
-                          <XCircle size={18} />
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))
-            )}
-          </div>
+          <AdminPaymentsTab
+            orders={orders}
+            updatePaymentStatus={updatePaymentStatus}
+            sendWhatsAppUpdate={sendWhatsAppUpdate}
+            onRequestConfirm={setConfirmDialog}
+          />
         )}
 
         {/* Shipping Labels */}
@@ -2866,275 +2577,27 @@ Thank you for choosing Vaddadi Pickles!`;
 
         {/* Coupons */}
         {activeTab === 'coupons' && (
-          <div className="space-y-6">
-            {/* Add Coupon */}
-            <div className="bg-white rounded-xl shadow-md p-4 md:p-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">Add New Coupon</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <input
-                  type="text"
-                  placeholder="Coupon Code"
-                  value={newCoupon.code}
-                  onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 text-sm"
-                />
-                <input
-                  type="number"
-                  placeholder="Discount"
-                  value={newCoupon.discount}
-                  onChange={(e) => setNewCoupon({ ...newCoupon, discount: Number(e.target.value) })}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 text-sm"
-                />
-                <select
-                  value={newCoupon.type}
-                  onChange={(e) => setNewCoupon({ ...newCoupon, type: e.target.value as 'percentage' | 'fixed' })}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 text-sm"
-                >
-                  <option value="percentage">Percentage (%)</option>
-                  <option value="fixed">Fixed (₹)</option>
-                </select>
-                <input
-                  type="number"
-                  placeholder="Min Order"
-                  value={newCoupon.minOrder}
-                  onChange={(e) => setNewCoupon({ ...newCoupon, minOrder: Number(e.target.value) })}
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 text-sm"
-                />
-                <button
-                  onClick={handleAddCoupon}
-                  className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-medium text-sm"
-                >
-                  Add Coupon
-                </button>
-              </div>
-            </div>
-
-            {/* Coupon List */}
-            <div className="bg-white rounded-xl shadow-md overflow-hidden">
-              <div className="hidden md:block">
-                <table className="w-full">
-                  <thead>
-                    <tr className="bg-gray-50 text-left text-gray-600">
-                      <th className="px-6 py-3">Code</th>
-                      <th className="px-6 py-3">Discount</th>
-                      <th className="px-6 py-3">Min Order</th>
-                      <th className="px-6 py-3 text-center">Status</th>
-                      <th className="px-6 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {coupons.map((coupon) => (
-                      <tr key={coupon.code} className="border-t hover:bg-gray-50 transition">
-                        <td className="px-6 py-4 font-mono font-bold">{coupon.code}</td>
-                        <td className="px-6 py-4">
-                          {coupon.type === 'percentage' ? `${coupon.discount}%` : `₹${coupon.discount}`}
-                        </td>
-                        <td className="px-6 py-4">₹{coupon.minOrder}</td>
-                        <td className="px-6 py-4 text-center">
-                          <span className={`px-3 py-1 rounded-full text-sm ${coupon.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                            }`}>
-                            {coupon.active ? 'Active' : 'Inactive'}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex justify-end gap-2">
-                            <button
-                              onClick={() => toggleCoupon(coupon.code)}
-                              className={`px-4 py-2 rounded-lg text-sm font-medium ${coupon.active
-                                ? 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200'
-                                : 'bg-green-100 text-green-700 hover:bg-green-200'
-                                }`}
-                            >
-                              {coupon.active ? 'Deactivate' : 'Activate'}
-                            </button>
-                            <button
-                              onClick={() =>
-                                setConfirmDialog({
-                                  title: 'Delete Coupon',
-                                  message: `Are you sure you want to delete coupon ${coupon.code}?`,
-                                  confirmLabel: 'Delete',
-                                  onConfirm: () => deleteCoupon(coupon.code),
-                                })
-                              }
-                              className="p-2 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg transition"
-                              title="Delete Coupon"
-                            >
-                              <Trash2 size={18} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile Coupon Cards */}
-              <div className="md:hidden divide-y">
-                {coupons.map((coupon) => (
-                  <div key={coupon.code} className="p-4 flex justify-between items-center gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-mono font-bold text-gray-800">{coupon.code}</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] ${coupon.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                          {coupon.active ? 'Active' : 'Inactive'}
-                        </span>
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        {coupon.type === 'percentage' ? `${coupon.discount}%` : `₹${coupon.discount}`} off • Min. ₹{coupon.minOrder}
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => toggleCoupon(coupon.code)}
-                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider ${coupon.active
-                          ? 'bg-yellow-100 text-yellow-700'
-                          : 'bg-green-100 text-green-700'
-                          }`}
-                      >
-                        {coupon.active ? 'Stop' : 'Start'}
-                      </button>
-                      <button
-                        onClick={() =>
-                          setConfirmDialog({
-                            title: 'Delete Coupon',
-                            message: `Are you sure you want to delete coupon ${coupon.code}?`,
-                            confirmLabel: 'Delete',
-                            onConfirm: () => deleteCoupon(coupon.code),
-                          })
-                        }
-                        className="px-2 py-1.5 bg-red-100 text-red-700 rounded-lg"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <AdminCouponsTab
+            coupons={coupons}
+            newCoupon={newCoupon}
+            setNewCoupon={setNewCoupon}
+            handleAddCoupon={handleAddCoupon}
+            toggleCoupon={toggleCoupon}
+            deleteCoupon={deleteCoupon}
+            onRequestConfirm={setConfirmDialog}
+          />
         )}
 
         {/* Feedback Tab */}
         {activeTab === 'feedback' && (
-          <div className="space-y-6">
-            <h2 className="text-xl md:text-2xl font-bold text-gray-800">Customer Feedback</h2>
-            
-            {siteFeedbacks.length === 0 ? (
-              <div className="bg-white rounded-xl shadow-sm p-8 text-center text-gray-500">
-                No feedback received yet.
-              </div>
-            ) : (
-              <div className="grid gap-6">
-                {[...siteFeedbacks].sort((a, b) => {
-                  const s = { new: 0, read: 1, resolved: 2 };
-                  if (s[a.status] !== s[b.status]) return s[a.status] - s[b.status];
-                  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-                }).map((feedback) => (
-                  <div key={feedback.id} className="bg-white rounded-xl shadow-sm p-6 flex flex-col gap-4 border border-gray-100">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-gray-100 pb-4">
-                      <div className="space-y-1">
-                        <h3 className="font-bold text-lg text-gray-800">{feedback.name}</h3>
-                        <p className="text-sm text-gray-500">{feedback.email}</p>
-                      </div>
-                      <form 
-                        className="flex items-center gap-2"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          const val = (e.currentTarget.elements.namedItem('status') as HTMLSelectElement).value;
-                          updateFeedbackStatus(feedback.id, val as any);
-                        }}
-                      >
-                        <select
-                          name="status"
-                          defaultValue={feedback.status}
-                          className={`text-sm rounded-lg px-3 py-1.5 border font-medium outline-none ${
-                            feedback.status === 'new' ? 'bg-red-50 text-red-700 border-red-200' :
-                            feedback.status === 'read' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-                            'bg-green-50 text-green-700 border-green-200'
-                          }`}
-                        >
-                          <option value="new">New</option>
-                          <option value="read">Read</option>
-                          <option value="resolved">Resolved</option>
-                        </select>
-                        <button type="submit" className="bg-gray-800 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-700 transition">
-                          Save
-                        </button>
-                      </form>
-                    </div>
-                    {feedback.status !== 'resolved' && (
-                      <div id={`admin-chat-${feedback.id}`} className="space-y-3 bg-gray-50 p-4 rounded-lg max-h-96 overflow-y-auto">
-                        {feedback.conversation ? feedback.conversation.map((msg, idx) => (
-                          <div key={idx} className={`flex flex-col ${msg.sender === 'admin' ? 'items-end' : 'items-start'}`}>
-                            <div className={`max-w-[80%] rounded-xl px-4 py-2 ${
-                              msg.sender === 'admin' ? 'bg-green-600 text-white' : 'bg-white text-gray-800 shadow-sm border border-gray-100'
-                            }`}>
-                              <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
-                            </div>
-                            <span className="text-[10px] text-gray-400 mt-1">
-                              {msg.sender === 'admin' ? 'You' : feedback.name} • {new Date(msg.timestamp).toLocaleString()}
-                            </span>
-                          </div>
-                        )) : (
-                          <div className="flex flex-col items-start">
-                            <div className="max-w-[80%] rounded-xl px-4 py-2 bg-white text-gray-800 shadow-sm border border-gray-100">
-                              <p className="text-sm whitespace-pre-wrap">{feedback.message}</p>
-                            </div>
-                            <span className="text-[10px] text-gray-400 mt-1">
-                              {feedback.name} • {new Date(feedback.createdAt).toLocaleString()}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    
-                    {feedback.status !== 'resolved' && (
-                      <>
-                        <form 
-                          className="mt-2 flex gap-2"
-                          onSubmit={async (e) => {
-                            e.preventDefault();
-                            const input = e.currentTarget.elements.namedItem('reply') as HTMLInputElement;
-                            if (input.value.trim()) {
-                              await useStore.getState().addFeedbackReply(feedback.id, input.value.trim(), 'admin');
-                              input.value = '';
-                            }
-                          }}
-                        >
-                          <input 
-                            type="text" 
-                            name="reply"
-                            placeholder="Reply to customer..." 
-                            className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-2 focus:ring-green-500 outline-none"
-                            required
-                            onChange={() => broadcastTyping(feedback.id, 'admin')}
-                            onFocus={() => {
-                              setTimeout(() => {
-                                const el = document.getElementById(`admin-chat-${feedback.id}`);
-                                if (el) el.scrollTop = el.scrollHeight;
-                              }, 300);
-                            }}
-                          />
-                          <button 
-                            type="submit"
-                            className="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition"
-                          >
-                            Reply
-                          </button>
-                        </form>
-                        {typingStatus[feedback.id] === 'customer' && (
-                          <p className="text-[10px] text-gray-500 italic mt-1 ml-2">Customer is typing...</p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <AdminFeedbackTab
+            siteFeedbacks={siteFeedbacks}
+            typingStatus={typingStatus}
+            broadcastTyping={broadcastTyping}
+            updateFeedbackStatus={updateFeedbackStatus}
+          />
         )}
-        
+
         {/* Affiliates Tab */}
         {activeTab === 'affiliates' && (
           <AdminAffiliates />

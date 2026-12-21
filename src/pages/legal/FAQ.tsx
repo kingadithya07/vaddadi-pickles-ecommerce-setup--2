@@ -17,6 +17,10 @@ const faqs = [
     answer: "Currently, we ship across India. We are working on setting up international shipping soon. Please subscribe to our newsletter to stay updated!"
   },
   {
+    question: "What are the delivery charges and free delivery threshold?",
+    answer: "We offer FREE delivery in Visakhapatnam on orders above ₹1000 (via Uber/Rapido parcel) and across the Rest of India on orders above ₹1500 (via courier partner). Orders below the threshold carry a flat ₹50 delivery fee."
+  },
+  {
     question: "How long does delivery take?",
     answer: "Standard delivery within India takes 3-7 business days depending on your location. Once your order is shipped, you will receive a tracking link."
   },

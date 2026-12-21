@@ -24,3 +24,8 @@ export * from './common/ConfirmModal';
 
 // Admin
 export * from './admin/AdminAffiliates';
+export * from './admin/AdminSettingsTab';
+export * from './admin/AdminPaymentsTab';
+export * from './admin/AdminCouponsTab';
+export * from './admin/AdminFeedbackTab';
+export * from './admin/AdminAbandonedTab';

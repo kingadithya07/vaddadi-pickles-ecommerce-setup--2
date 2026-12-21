@@ -33,7 +33,10 @@ export function useCartTotals(destinationCity?: string) {
     const discount = couponDiscount + referralDiscount;
 
     // Delivery charges: Free in Visakhapatnam above ₹1000, Rest of India above ₹1500; otherwise ₹50
-    const city = destinationCity || user?.address?.city;
+    const savedDefaultCity =
+        user?.addresses?.find((a) => a.isDefault)?.city ||
+        user?.addresses?.[0]?.city;
+    const city = destinationCity || savedDefaultCity || user?.address?.city;
     const freeDeliveryThreshold = getFreeDeliveryThreshold(city);
     const isFreeDelivery = subtotal >= freeDeliveryThreshold;
     const shipping = isFreeDelivery ? 0 : 50;
