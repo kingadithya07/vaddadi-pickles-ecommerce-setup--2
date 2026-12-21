@@ -376,7 +376,7 @@ export function ProductDetailsModal({
           </div>
 
           {/* Action Footer */}
-          <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center gap-3">
+          <div className="p-3.5 sm:p-4 bg-[#FAF6F0] border-t border-stone-200 flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3">
             {isOutOfStock ? (
               <button
                 disabled

@@ -24,11 +24,29 @@
     color: #1F2421;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, .font-display {
     font-family: var(--font-display);
   }
+
+  img, svg, video {
+    max-width: 100%;
+  }
+
+  /* Smooth adaptive wrapping on narrow viewports */
+  h1, h2, h3, p {
+    overflow-wrap: break-word;
+  }
+}
+
+/* Safe-area utility for notched mobile devices (iOS/Android gesture bar) */
+.safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-pb-bar {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Scrollbar utilities (missing in base Tailwind v4) */

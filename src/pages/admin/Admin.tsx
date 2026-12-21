@@ -1019,7 +1019,7 @@ Thank you for choosing Vaddadi Pickles!`;
         </div>
 
         {/* Desktop Left Sidebar */}
-        <aside className="hidden md:flex flex-col gap-1 w-60 shrink-0 sticky top-[88px] bg-white rounded-2xl border border-stone-200 shadow-sm p-3">
+        <aside className="hidden md:flex flex-col gap-1 w-48 lg:w-60 shrink-0 sticky top-[88px] bg-white rounded-2xl border border-stone-200 shadow-sm p-2.5 lg:p-3">
           {adminTabs.map((tab) => (
             <button
               key={tab.id}

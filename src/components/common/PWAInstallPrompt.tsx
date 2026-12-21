@@ -62,7 +62,7 @@ export function PWAInstallPrompt() {
   if (!showPrompt) return null;
 
   return (
-    <div className="fixed bottom-20 left-3 right-3 md:bottom-6 md:left-6 md:right-auto md:max-w-sm z-40 animate-slide-up">
+    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 md:bottom-6 md:left-6 md:right-auto md:max-w-sm z-40 animate-slide-up">
       <div className="bg-white rounded-2xl shadow-xl border border-stone-200 p-3.5 flex flex-col gap-2.5">
         <div className="flex justify-between items-start gap-2">
           <div className="flex gap-3 items-center">

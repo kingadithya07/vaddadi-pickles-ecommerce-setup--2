@@ -11,7 +11,7 @@ export function WhatsAppButton() {
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 bg-[#25D366] text-white p-3.5 md:p-4 rounded-full shadow-lg hover:bg-[#128C7E] hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center ring-2 ring-white/80"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-3.5 sm:right-5 md:bottom-6 md:right-6 z-40 bg-[#25D366] text-white p-3 md:p-3.5 rounded-full shadow-lg hover:bg-[#128C7E] hover:scale-105 active:scale-95 transition-all duration-200 flex items-center justify-center ring-2 ring-white/80"
       aria-label="Chat on WhatsApp"
       title="Chat on WhatsApp"
     >

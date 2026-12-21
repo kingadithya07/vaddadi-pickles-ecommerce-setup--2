@@ -19,8 +19,8 @@ export function OrderSuccess() {
   const whatsappLink = `https://wa.me/+919963622669?text=${generateWhatsAppMessage()}`;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-      <div className="bg-white rounded-2xl shadow-xl p-8">
+    <div className="max-w-2xl mx-auto px-3 sm:px-4 py-10 sm:py-16 text-center">
+      <div className="bg-white rounded-2xl shadow-lg border border-stone-200 p-5 sm:p-8">
         <div className="relative w-24 h-24 mx-auto mb-6">
           <img 
             src="/logo.png" 

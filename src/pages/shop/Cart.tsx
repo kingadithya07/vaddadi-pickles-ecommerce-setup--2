@@ -90,7 +90,7 @@ export function Cart() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 pb-28 md:pb-12">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-12">
       {/* Page Title */}
       <div className="flex items-center justify-between mb-5 sm:mb-8">
         <div>
@@ -482,7 +482,7 @@ export function Cart() {
       </div>
 
       {/* Mobile Sticky Floating Bottom Checkout Bar (Optimized for Small Screens) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 px-4 py-3 shadow-[0_-4px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-3">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 sm:px-4 pt-3 safe-pb-bar shadow-[0_-4px_25px_rgba(0,0,0,0.12)] flex items-center justify-between gap-2.5 sm:gap-3">
         <div>
           <span className="text-[10px] text-gray-500 uppercase tracking-wider block font-medium">
             Total Payable
@@ -501,7 +501,7 @@ export function Cart() {
 
         <button
           onClick={handleCheckout}
-          className="flex-1 max-w-[210px] py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-black text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1.5"
+          className="flex-1 max-w-[210px] py-3 px-3 sm:px-4 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-amber-50 font-black text-xs sm:text-sm shadow-md transition active:scale-95 flex items-center justify-center gap-1.5 whitespace-nowrap"
         >
           <span>Proceed to Checkout</span>
           <ArrowRight size={16} />

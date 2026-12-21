@@ -447,7 +447,7 @@ export function Checkout() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 pb-32 md:pb-12">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:pb-12">
       {/* Top Navigation & Stepper Header */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-3">
@@ -1164,10 +1164,11 @@ export function Checkout() {
                       <div className="bg-green-100 text-green-800 px-3.5 py-1.5 rounded-full mb-3 text-xs sm:text-sm font-bold">
                         Pay Exactly: ₹{paymentAmount}
                       </div>
-                      <div className="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border-2 border-green-200">
+                      <div className="bg-white p-2.5 sm:p-4 rounded-2xl shadow-sm border-2 border-green-200 max-w-full">
                         <QRCodeSVG
                           value={upiUrl}
                           size={190}
+                          className="w-40 h-40 sm:w-[190px] sm:h-[190px]"
                           level="H"
                           includeMargin={true}
                           imageSettings={{
@@ -1686,7 +1687,7 @@ export function Checkout() {
       </div>
 
       {/* Sticky Mobile Floating Bottom Checkout Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200/90 p-3 sm:p-4 shadow-[0_-4px_25px_rgba(0,0,0,0.12)]">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-3 pt-3 sm:px-4 safe-pb-bar shadow-[0_-4px_25px_rgba(0,0,0,0.12)]">
         <div className="max-w-md mx-auto">
           {/* Quick terms agreement check if not yet checked */}
           {!agreedToTerms && (

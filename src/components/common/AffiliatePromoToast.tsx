@@ -27,8 +27,8 @@ export function AffiliatePromoToast() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-20 left-4 z-40 md:bottom-6 md:left-6 animate-in slide-in-from-bottom-5 fade-in duration-500">
-      <div className="bg-white rounded-2xl shadow-xl border border-stone-200 overflow-hidden w-[calc(100vw-6rem)] max-w-sm relative">
+    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 z-40 md:bottom-6 md:left-6 animate-in slide-in-from-bottom-5 fade-in duration-500">
+      <div className="bg-white rounded-2xl shadow-xl border border-stone-200 overflow-hidden w-[calc(100vw-5.25rem)] max-w-sm relative">
         <button 
           onClick={handleDismiss}
           className="absolute top-2 right-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 p-1.5 rounded-full transition-colors z-10"

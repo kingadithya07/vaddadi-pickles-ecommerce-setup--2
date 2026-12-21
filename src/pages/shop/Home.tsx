@@ -127,11 +127,11 @@ export function Home() {
           <div className="grid md:grid-cols-12 gap-8 md:gap-10 items-center">
             {/* Copy */}
             <div className="md:col-span-7 text-center md:text-left order-2 md:order-1">
-              <div className="inline-flex items-center gap-1.5 bg-white/10 border border-amber-300/30 text-amber-200 px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-4">
-                <Sparkles size={13} />
+              <div className="inline-flex items-center gap-1.5 bg-white/10 border border-amber-300/30 text-amber-200 px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold tracking-wide mb-4">
+                <Sparkles size={13} className="shrink-0" />
                 <span>Handcrafted in Visakhapatnam • Zero Preservatives</span>
               </div>
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.12] tracking-tight text-amber-50 mb-4 sm:mb-5">
+              <h1 className="font-display text-[1.9rem] min-[390px]:text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.12] tracking-tight text-amber-50 mb-4 sm:mb-5">
                 Authentic Homemade <span className="text-amber-300">Andhra Pickles</span>
               </h1>
               <p className="text-sm sm:text-base md:text-lg text-emerald-100/90 max-w-xl mx-auto md:mx-0 mb-6 sm:mb-8 leading-relaxed">
@@ -156,7 +156,7 @@ export function Home() {
 
             {/* Framed Real Food Photography */}
             <div className="md:col-span-5 flex justify-center order-1 md:order-2">
-              <div className="relative w-60 h-60 sm:w-72 sm:h-72 lg:w-80 lg:h-80">
+              <div className="relative w-52 h-52 min-[390px]:w-60 min-[390px]:h-60 sm:w-72 sm:h-72 lg:w-80 lg:h-80">
                 <div className="absolute inset-0 rounded-3xl bg-amber-400/20 rotate-3 transform" />
                 <img
                   src={heroImage}
@@ -243,7 +243,7 @@ export function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {CATEGORIES_DATA.map((cat) => {
               const previewImg = getCategoryPreviewImage(cat.id);
               return (
@@ -317,7 +317,7 @@ export function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
             {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -344,7 +344,7 @@ export function Home() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            <div className="grid grid-cols-1 min-[340px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
               {sortedCombos.map((combo) => (
                 <ProductCard
                   key={combo.id}

@@ -101,15 +101,15 @@ export function ComboDetailsModal({ product, isOpen, onClose }: ComboDetailsModa
             </button>
           </div>
 
-          <div className="p-6 border-b border-gray-100 bg-purple-50">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-100/80 px-2.5 py-0.5 rounded-md">
+          <div className="p-4 sm:p-6 border-b border-stone-100 bg-[#F2EBE0]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-md">
               Special Combo Pack
             </span>
-            <h2 className="text-2xl font-bold text-gray-800 pr-20 mt-1">{combo.name}</h2>
-            <p className="text-gray-600 mt-2 text-sm leading-relaxed">{combo.description}</p>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1B4332] pr-20 mt-1.5 leading-tight">{combo.name}</h2>
+            <p className="text-stone-600 mt-1.5 text-xs sm:text-sm leading-relaxed">{combo.description}</p>
           </div>
 
-          <div className="p-6 overflow-y-auto custom-scrollbar">
+          <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar">
             <h3 className="text-sm font-bold uppercase tracking-wider text-gray-700 mb-3">Items in this Combo:</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {combo.products.map((item, index) => {
@@ -174,10 +174,10 @@ export function ComboDetailsModal({ product, isOpen, onClose }: ComboDetailsModa
               )}
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
               <button
                 onClick={() => setIsShareModalOpen(true)}
-                className="p-2.5 sm:px-4 sm:py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-xl font-medium transition-colors flex items-center justify-center gap-1.5 text-sm"
+                className="p-2.5 sm:px-4 sm:py-2.5 bg-[#FAF6F0] hover:bg-[#F2EBE0] text-[#1B4332] border border-stone-200 rounded-xl font-medium transition-colors flex items-center justify-center gap-1.5 text-sm shrink-0"
                 title="Share Combo"
               >
                 <Share2 size={16} />

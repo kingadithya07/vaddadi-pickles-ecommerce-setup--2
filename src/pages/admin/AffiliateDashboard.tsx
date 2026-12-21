@@ -234,15 +234,15 @@ export function AffiliateDashboard() {
   const totalOrders = sales.length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Affiliate Dashboard</h1>
-        <p className="mt-2 text-gray-600">Partner with us and earn {affiliate.commissionRate}% on every sale.</p>
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B4332]">Affiliate Dashboard</h1>
+        <p className="mt-1.5 text-sm sm:text-base text-stone-600">Partner with us and earn {affiliate.commissionRate}% on every sale.</p>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-6 sm:space-y-8">
         {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center">
             <div className="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
               <ShoppingBag className="w-6 h-6" />
@@ -337,28 +337,30 @@ export function AffiliateDashboard() {
               <p className="text-sm text-gray-600 mb-4">
                 Share this link to earn a {affiliate.commissionRate}% commission on sales!
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1 flex items-center bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-700 break-all text-sm font-mono">
+              <div className="flex flex-col lg:flex-row gap-3">
+                <div className="flex-1 flex items-center bg-[#FAF6F0] border border-stone-200 rounded-xl px-3.5 py-2.5 text-stone-700 break-all text-xs sm:text-sm font-mono min-w-0">
                   {`${SITE_URL}/?ref=${affiliate.referralCode}`}
                 </div>
-                <button
-                  onClick={copyToClipboard}
-                  className="flex-shrink-0 flex items-center justify-center gap-2 bg-green-600 text-white px-5 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium"
-                >
-                  {copySuccess ? (
-                    <><CheckCircle2 className="w-5 h-5" /> Copied!</>
-                  ) : (
-                    <><Copy className="w-5 h-5" /> Copy Link</>
-                  )}
-                </button>
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`🥒 *Vaddadi Pickles - Authentic Homemade Pickles*\n\nLooking for delicious homemade Andhra pickles, powders & fryums? Order fresh, 100% natural pickles handcrafted with traditional recipes!\n\n🛒 *Shop Online*: ${SITE_URL}/?ref=${affiliate.referralCode}\n\n🌟 *Refer & Earn 10% Commission*: You can also earn a 10% lifetime commission on every order by joining our affiliate program!`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-shrink-0 flex items-center justify-center gap-2 bg-[#25D366] text-white px-5 py-3 rounded-lg hover:bg-[#128C7E] transition-colors font-medium shadow-sm"
-                >
-                  <MessageCircle className="w-5 h-5" /> Share on WhatsApp
-                </a>
+                <div className="flex flex-col min-[420px]:flex-row gap-2.5 shrink-0">
+                  <button
+                    onClick={copyToClipboard}
+                    className="flex items-center justify-center gap-2 bg-[#1B4332] text-amber-50 px-5 py-2.5 rounded-xl hover:bg-[#2D6A4F] transition-colors font-semibold text-sm"
+                  >
+                    {copySuccess ? (
+                      <><CheckCircle2 className="w-4 h-4" /> Copied!</>
+                    ) : (
+                      <><Copy className="w-4 h-4" /> Copy Link</>
+                    )}
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`🥒 *Vaddadi Pickles - Authentic Homemade Pickles*\n\nLooking for delicious homemade Andhra pickles, powders & fryums? Order fresh, 100% natural pickles handcrafted with traditional recipes!\n\n🛒 *Shop Online*: ${SITE_URL}/?ref=${affiliate.referralCode}\n\n🌟 *Refer & Earn 10% Commission*: You can also earn a 10% lifetime commission on every order by joining our affiliate program!`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 bg-[#25D366] text-[#0E2417] px-5 py-2.5 rounded-xl hover:bg-[#1EB958] transition-colors font-bold text-sm shadow-sm"
+                  >
+                    <MessageCircle className="w-4 h-4" /> Share on WhatsApp
+                  </a>
+                </div>
               </div>
             </div>
 

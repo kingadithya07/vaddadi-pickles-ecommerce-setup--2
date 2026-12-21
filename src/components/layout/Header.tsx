@@ -64,24 +64,24 @@ export function Header() {
 
       {/* Main Header */}
       <header className="bg-[#1B4332] text-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between h-16 gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
             {/* Brand */}
             <Link
               to="/"
               onClick={() => window.scrollTo(0, 0)}
-              className="flex items-center gap-2.5 cursor-pointer shrink-0 group"
+              className="flex items-center gap-2 sm:gap-2.5 cursor-pointer shrink-0 group min-w-0"
             >
               <img
                 src="/logo.png"
                 alt="Vaddadi Pickles"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-amber-300/90 shadow-sm group-hover:scale-105 transition-transform"
+                className="w-9 h-9 min-[380px]:w-10 min-[380px]:h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-amber-300/90 shadow-sm group-hover:scale-105 transition-transform shrink-0"
               />
-              <div className="leading-tight">
-                <span className="font-display text-lg sm:text-xl font-bold tracking-tight block text-amber-50">
+              <div className="leading-tight min-w-0">
+                <span className="font-display text-base min-[380px]:text-lg sm:text-xl font-bold tracking-tight block text-amber-50 truncate">
                   Vaddadi Pickles
                 </span>
-                <p className="text-[10px] sm:text-[11px] text-emerald-200/90 font-medium tracking-wide">
+                <p className="hidden min-[380px]:block text-[10px] sm:text-[11px] text-emerald-200/90 font-medium tracking-wide truncate">
                   Authentic Homemade Andhra
                 </p>
               </div>

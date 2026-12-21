@@ -24,9 +24,9 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF6F0]/95 backdrop-blur-md border-t border-stone-200/90 shadow-[0_-4px_20px_rgba(27,67,50,0.08)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF6F0]/95 backdrop-blur-md border-t border-stone-200/90 shadow-[0_-4px_20px_rgba(27,67,50,0.08)] safe-pb"
     >
-      <div className="grid grid-cols-5 h-16">
+      <div className="grid grid-cols-5 h-[3.75rem]">
         {navItems.map((item) => (
           <NavLink
             key={item.to}

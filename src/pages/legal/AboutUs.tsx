@@ -9,23 +9,23 @@ export function AboutUs() {
         <title>About Us - Vaddadi Pickles</title>
         <meta name="description" content="Learn about the history and tradition behind Vaddadi Pickles. Authentic recipes passed down through generations." />
       </Helmet>
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">About Vaddadi Pickles</h1>
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+      <div className="text-center mb-8 sm:mb-12">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1B4332] mb-3 sm:mb-4">About Vaddadi Pickles</h1>
+        <p className="text-base sm:text-lg text-stone-600 max-w-2xl mx-auto">
           Bringing the authentic taste of tradition to your dining table.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
+      <div className="grid md:grid-cols-2 gap-6 sm:gap-10 lg:gap-12 items-center mb-12 sm:mb-16">
         <div>
           <img 
             src="https://images.unsplash.com/photo-1596683741846-9d32b842323f?q=80&w=2069&auto=format&fit=crop" 
             alt="Traditional Indian Spices and Pickles" 
-            className="rounded-lg shadow-lg w-full h-[400px] object-cover"
+            className="rounded-2xl shadow-lg w-full aspect-[4/3] sm:aspect-[16/10] lg:h-[400px] lg:aspect-auto object-cover"
           />
         </div>
         <div>
-          <h2 className="text-3xl font-bold text-gray-900 mb-6">Our Story</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1B4332] mb-4 sm:mb-6">Our Story</h2>
           <p className="text-gray-600 mb-4 leading-relaxed">
             For generations, our family has been perfecting the art of pickle making. What started as a beloved tradition in our home kitchen has now grown into Vaddadi Pickles, a brand synonymous with quality, authenticity, and love.
           </p>

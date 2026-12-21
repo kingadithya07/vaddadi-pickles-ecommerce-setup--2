@@ -58,9 +58,9 @@ function Layout({ children }: { children: React.ReactNode }) {
   const isCheckoutFlow = pathname === '/cart' || pathname === '/checkout';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F0] w-full relative">
+    <div className="min-h-[100dvh] flex flex-col bg-[#FAF6F0] w-full relative overflow-x-clip">
       <Header />
-      <main className={`flex-1 ${isCheckoutFlow ? '' : 'pb-16 md:pb-0'}`}>{children}</main>
+      <main className={`flex-1 w-full ${isCheckoutFlow ? '' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0'}`}>{children}</main>
       <Footer />
 
       <MobileBottomNav />
