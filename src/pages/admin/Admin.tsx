@@ -1408,8 +1408,29 @@ Thank you for choosing Vaddadi Pickles!`;
             <h3 className="text-2xl font-bold text-gray-800 mb-6">Store Settings</h3>
 
             <div className="bg-white rounded-xl shadow-md p-6 space-y-8">
+              {/* Merchant UPI ID */}
+              <div>
+                <label htmlFor="admin-upi-id" className="block text-lg font-semibold text-gray-800">
+                  Merchant UPI ID
+                </label>
+                <p className="text-gray-500 text-sm mt-1 mb-3">
+                  Used for the checkout QR code and GPay / PhonePe / Paytm deep links.
+                </p>
+                <input
+                  id="admin-upi-id"
+                  type="text"
+                  value={draftSettings.upiId || ''}
+                  onChange={(e) => {
+                    const val = e.target.value.trim();
+                    setDraftSettings(prev => ({ ...prev, upiId: val }));
+                  }}
+                  placeholder="e.g. paytm.s4bc2pb@pty"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg font-mono text-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+                />
+              </div>
+
               {/* COD Toggle */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between border-t pt-8">
                 <div>
                   <h4 className="text-lg font-semibold text-gray-800">Cash on Delivery (COD)</h4>
                   <p className="text-gray-500 text-sm mt-1">
@@ -1469,6 +1490,10 @@ Thank you for choosing Vaddadi Pickles!`;
               <div className="border-t pt-6">
                 <button
                   onClick={async () => {
+                    if (!draftSettings.upiId || !draftSettings.upiId.includes('@')) {
+                      toast.error('Please enter a valid UPI ID (must include @)');
+                      return;
+                    }
                     await updateSettings(draftSettings);
                     toast.success('Settings saved successfully!');
                   }}

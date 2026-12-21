@@ -13,7 +13,7 @@ const sampleCombos: ComboProduct[] = [];
 const sampleDisplayImages: DisplayImage[] = [];
 
 const defaultSettings: StoreSettings = {
-  upiId: '',
+  upiId: 'paytm.s4bc2pb@pty',
   businessAddress: {
     name: '',
     street: '',
@@ -1726,7 +1726,7 @@ export const useStore = create<StoreState>()(
     }),
     {
       name: 'vaddadi-pickles-store',
-      version: 7,
+      version: 8,
       partialize: (state) => Object.fromEntries(
         Object.entries(state).filter(([key]) => !['isAdmin'].includes(key))
       ),
@@ -1761,7 +1761,7 @@ export const useStore = create<StoreState>()(
             ...persistedState,
             settings: {
               ...(persistedState.settings || defaultSettings),
-              upiId: '9885192948@ptyes',
+              upiId: 'paytm.s4bc2pb@pty',
             },
           };
         }
@@ -1784,7 +1784,7 @@ export const useStore = create<StoreState>()(
             ...persistedState,
             settings: {
               ...(persistedState.settings || defaultSettings),
-              upiId: '9885192948@ptyes',
+              upiId: 'paytm.s4bc2pb@pty',
               businessAddress: {
                 ...(persistedState.settings?.businessAddress || defaultSettings.businessAddress),
                 name: 'VADDADI PICKLES',
@@ -1799,6 +1799,16 @@ export const useStore = create<StoreState>()(
             settings: {
               ...(persistedState.settings || defaultSettings),
               enableBankTransfer: true,
+            },
+          };
+        }
+        if (version < 8) {
+          // Migration to version 8 - Update UPI ID to paytm.s4bc2pb@pty
+          return {
+            ...persistedState,
+            settings: {
+              ...(persistedState.settings || defaultSettings),
+              upiId: 'paytm.s4bc2pb@pty',
             },
           };
         }
