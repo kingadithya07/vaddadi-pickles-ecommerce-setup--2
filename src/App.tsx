@@ -8,9 +8,9 @@ import {
   ProtectedRoute,
   WhatsAppButton,
   PWAInstallPrompt,
-  WelcomePopup,
   AffiliatePromoToast,
 } from './components';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { Home } from './pages/shop/Home';
 import { useStore } from './store';
 import { supabase } from './lib/supabase';
@@ -54,16 +54,23 @@ function ScrollToTop() {
 }
 
 function Layout({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const isCheckoutFlow = pathname === '/cart' || pathname === '/checkout';
+
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 w-full relative">
+    <div className="min-h-screen flex flex-col bg-[#FAF6F0] w-full relative">
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className={`flex-1 ${isCheckoutFlow ? '' : 'pb-16 md:pb-0'}`}>{children}</main>
       <Footer />
 
-      <WhatsAppButton />
-      <PWAInstallPrompt />
-      <WelcomePopup />
-      <AffiliatePromoToast />
+      <MobileBottomNav />
+      {!isCheckoutFlow && (
+        <>
+          <WhatsAppButton />
+          <PWAInstallPrompt />
+          <AffiliatePromoToast />
+        </>
+      )}
     </div>
   );
 }

@@ -62,30 +62,30 @@ export function PWAInstallPrompt() {
   if (!showPrompt) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 p-4 z-[60] animate-slide-up sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-sm">
-      <div className="bg-white rounded-xl shadow-2xl border border-gray-100 p-4 flex flex-col gap-3">
-        <div className="flex justify-between items-start">
+    <div className="fixed bottom-20 left-3 right-3 md:bottom-6 md:left-6 md:right-auto md:max-w-sm z-40 animate-slide-up">
+      <div className="bg-white rounded-2xl shadow-xl border border-stone-200 p-3.5 flex flex-col gap-2.5">
+        <div className="flex justify-between items-start gap-2">
           <div className="flex gap-3 items-center">
             <img 
               src="/logo.png" 
               alt="Logo" 
-              className="w-12 h-12 rounded-xl object-cover"
+              className="w-11 h-11 rounded-xl object-cover border border-stone-200"
             />
             <div>
-              <h3 className="font-bold text-gray-900">Install Vaddadi Pickles</h3>
-              <p className="text-sm text-gray-500">Fast access & better experience!</p>
+              <h3 className="font-bold text-stone-900 text-sm">Install Vaddadi Pickles</h3>
+              <p className="text-xs text-stone-500">Faster orders from your home screen</p>
             </div>
           </div>
-          <button onClick={handleDismiss} className="text-gray-400 hover:text-gray-600 p-1">
-            <X size={20} />
+          <button onClick={handleDismiss} className="text-stone-400 hover:text-stone-700 p-1 rounded-full hover:bg-stone-100" aria-label="Dismiss install prompt">
+            <X size={18} />
           </button>
         </div>
-        <div className="flex gap-2 w-full mt-2">
+        <div className="flex gap-2 w-full">
           <button 
             onClick={handleInstallClick}
-            className="flex-1 bg-green-600 text-white font-semibold py-2 px-4 rounded-lg flex items-center justify-center gap-2 hover:bg-green-700 transition"
+            className="flex-1 bg-[#1B4332] text-amber-50 font-bold text-xs py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-[#2D6A4F] transition"
           >
-            <Download size={18} />
+            <Download size={15} />
             Install App
           </button>
         </div>

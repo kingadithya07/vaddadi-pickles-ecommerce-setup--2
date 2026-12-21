@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Package, Truck, CheckCircle, Clock, XCircle,
-  MessageCircle, Printer, ChevronDown, ChevronUp
+  MessageCircle, Printer, ChevronDown, ChevronUp, RotateCcw
 } from 'lucide-react';
 import { useStore } from '@/store';
 import { Order } from '@/types';
 import { getTrackingUrl, sanitizeHtml, formatPhoneNumber, getAddress3Lines } from '@/utils';
+import toast from 'react-hot-toast';
 
 const statusConfig: Record<Order['status'], { label: string; color: string; icon: any }> = {
   pending: { label: 'Pending', color: 'bg-gray-100 text-gray-600', icon: Clock },
@@ -36,8 +37,19 @@ function ProductImage({ image, name }: { image: string; name: string }) {
 }
 
 export function Orders() {
-  const { user, orders: globalOrders, isLoading } = useStore();
+  const { user, orders: globalOrders, isLoading, addToCart } = useStore();
+  const navigate = useNavigate();
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+
+  const handleReorder = (order: Order) => {
+    const validItems = order.items.filter((i) => !i.isFreeGift && i.product && i.variant);
+    if (validItems.length === 0) return;
+    validItems.forEach((item) => {
+      addToCart(item.product, item.variant, item.quantity, Boolean(item.noGarlic));
+    });
+    toast.success(`${validItems.length} item(s) added back to cart!`);
+    navigate('/cart');
+  };
 
   // The global store fetches the orders. Filter them to only show the current user's orders,
   // and sort them by date descending.
@@ -344,27 +356,58 @@ export function Orders() {
 
                   {/* Order Progress */}
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Order Progress</h4>
-                    <div className="relative">
-                      <div className="flex justify-between">
-                        {['Ordered', 'Payment', 'Processing', 'Shipped', 'Delivered'].map((step, i) => {
-                          const stepIndex = ['payment_pending', 'payment_approved', 'processing', 'shipped', 'delivered'].indexOf(order.status);
-                          const isCompleted = i <= stepIndex;
-                          const isCurrent = i === stepIndex;
-                          return (
-                            <div key={step} className="flex flex-col items-center flex-1">
-                              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm
-                                ${isCompleted ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-500'}
-                                ${isCurrent ? 'ring-4 ring-green-200' : ''}`}>
-                                {isCompleted ? <CheckCircle size={16} /> : i + 1}
-                              </div>
-                              <p className="text-xs mt-1 text-center text-gray-500">{step}</p>
-                            </div>
-                          );
-                        })}
+                    <h4 className="text-sm font-semibold text-stone-800 mb-3">Order Progress</h4>
+                    {order.status === 'cancelled' ? (
+                      <div className="flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-semibold">
+                        <XCircle size={18} />
+                        <span>This order was cancelled.</span>
                       </div>
-                      <div className="absolute top-4 left-0 right-0 h-0.5 bg-gray-200 -z-10" />
-                    </div>
+                    ) : (
+                      <div className="relative pt-1">
+                        {(() => {
+                          const steps = ['Ordered', 'Payment', 'Processing', 'Shipped', 'Delivered'];
+                          const statusOrder: Order['status'][] = ['payment_pending', 'payment_approved', 'processing', 'shipped', 'delivered'];
+                          const stepIndex = Math.max(0, statusOrder.indexOf(order.status));
+                          const progressPct = (stepIndex / (steps.length - 1)) * 100;
+                          return (
+                            <>
+                              <div className="absolute top-5 left-[10%] right-[10%] h-0.5 bg-stone-200">
+                                <div
+                                  className="h-full bg-[#1B4332] transition-all duration-500"
+                                  style={{ width: `${progressPct}%` }}
+                                />
+                              </div>
+                              <div className="relative flex justify-between">
+                                {steps.map((step, i) => {
+                                  const isCompleted = i <= stepIndex;
+                                  const isCurrent = i === stepIndex;
+                                  return (
+                                    <div key={step} className="flex flex-col items-center flex-1">
+                                      <div
+                                        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                                          isCompleted
+                                            ? 'bg-[#1B4332] text-amber-200'
+                                            : 'bg-stone-200 text-stone-500'
+                                        } ${isCurrent ? 'ring-4 ring-amber-200' : ''}`}
+                                      >
+                                        {isCompleted ? <CheckCircle size={15} /> : i + 1}
+                                      </div>
+                                      <p
+                                        className={`text-[11px] mt-1.5 text-center font-medium ${
+                                          isCompleted ? 'text-[#1B4332] font-semibold' : 'text-stone-400'
+                                        }`}
+                                      >
+                                        {step}
+                                      </p>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </>
+                          );
+                        })()}
+                      </div>
+                    )}
                   </div>
 
                   {/* Tracking */}
@@ -425,21 +468,28 @@ export function Orders() {
                   </div>
 
                   {/* Action buttons */}
-                  <div className="flex flex-wrap gap-3 pt-1">
+                  <div className="flex flex-wrap gap-2.5 pt-1">
+                    <button
+                      onClick={() => handleReorder(order)}
+                      className="flex items-center gap-2 px-4 py-2 bg-[#1B4332] text-amber-50 rounded-xl hover:bg-[#2D6A4F] transition text-sm font-semibold shadow-sm"
+                    >
+                      <RotateCcw size={15} />
+                      Reorder
+                    </button>
                     <button
                       onClick={() => printInvoice(order)}
-                      className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition text-sm"
+                      className="flex items-center gap-2 px-4 py-2 border border-stone-300 text-stone-700 rounded-xl hover:bg-[#FAF6F0] transition text-sm font-medium"
                     >
-                      <Printer size={16} />
+                      <Printer size={15} />
                       Invoice
                     </button>
                     <a
                       href={generateWhatsAppMessage(order)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm"
+                      className="flex items-center gap-2 px-4 py-2 bg-[#25D366] text-[#0E2417] font-semibold rounded-xl hover:bg-[#1EB958] transition text-sm"
                     >
-                      <MessageCircle size={16} />
+                      <MessageCircle size={15} />
                       WhatsApp Support
                     </a>
                   </div>

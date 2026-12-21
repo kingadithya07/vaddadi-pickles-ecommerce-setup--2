@@ -149,47 +149,22 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-12 bg-gray-50">
-      
-      {/* Affiliate Banner & FAQ */}
-      <div className="w-full max-w-md mb-8">
-        <div 
-          onClick={() => setShowAffiliateFAQ(!showAffiliateFAQ)}
-          className="bg-gradient-to-r from-green-100 to-green-50 hover:from-green-200 hover:to-green-100 border border-green-300 text-green-900 p-4 rounded-xl shadow-sm cursor-pointer transition-all"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="text-2xl">💸</span>
-              <h3 className="font-bold text-sm sm:text-base">Earn money by referring the link and get 10% commission life long!</h3>
-            </div>
-            <span className="text-green-700 font-bold flex-shrink-0">{showAffiliateFAQ ? '▼' : '▶'}</span>
-          </div>
-          
-          {showAffiliateFAQ && (
-            <div className="mt-4 pt-4 border-t border-green-200 text-sm space-y-3">
-              <p><strong>Q: How does it work?</strong><br/>A: Simply create an account, go to the Affiliate Dashboard, and share your unique link. When someone buys through your link, you earn 10% of their order value!</p>
-              <p><strong>Q: Is there any joining fee?</strong><br/>A: No! It is completely free to join and you don't even need to make a purchase yourself.</p>
-              <p><strong>Q: How do I get paid?</strong><br/>A: Your earnings are tracked in your dashboard and paid directly to your preferred payment method once you reach the minimum payout.</p>
-            </div>
-          )}
-        </div>
-      </div>
-
+    <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 py-10 bg-[#FAF6F0]">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <div className="text-center mb-8">
+        <div className="bg-white rounded-2xl shadow-lg border border-stone-200/80 p-6 sm:p-8">
+          <div className="text-center mb-6">
             <img
               src="/logo.png"
               alt="Vaddadi Pickles"
-              className="w-20 h-20 rounded-full object-cover mx-auto border-4 border-green-500 shadow-lg"
+              className="w-16 h-16 rounded-full object-cover mx-auto border-4 border-amber-400 shadow-md"
             />
-            <h2 className="text-2xl font-bold text-gray-800 mt-4">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B4332] mt-3">
               {isSignUp ? 'Create Account' : 'Welcome Back'}
-            </h2>
-            <p className="text-gray-600 mt-2">
+            </h1>
+            <p className="text-sm text-stone-500 mt-1">
               {isSignUp
-                ? 'Join Vaddadi Pickles family'
-                : 'Sign in to your account'}
+                ? 'Join the Vaddadi Pickles family'
+                : 'Sign in to manage orders & saved addresses'}
             </p>
           </div>
 
@@ -288,17 +263,37 @@ export function Login() {
           </form>
 
           <div className="mt-6 text-center space-y-3">
-            <p className="text-gray-600">
+            <p className="text-sm text-stone-600">
               {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
               <button
                 onClick={() => { setIsSignUp(!isSignUp); setError(''); }}
-                className="text-green-600 font-semibold hover:underline"
+                className="text-[#1B4332] font-bold hover:underline"
                 disabled={isLoading}
               >
                 {isSignUp ? 'Sign In' : 'Sign Up'}
               </button>
             </p>
           </div>
+        </div>
+
+        {/* Compact Affiliate Info below the fold */}
+        <div
+          onClick={() => setShowAffiliateFAQ(!showAffiliateFAQ)}
+          className="mt-4 bg-white hover:bg-amber-50/40 border border-stone-200 text-stone-800 p-3.5 rounded-2xl shadow-sm cursor-pointer transition-all"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm font-semibold text-[#1B4332]">
+              💸 Refer &amp; Earn 10% lifetime commission
+            </p>
+            <span className="text-xs text-stone-400 font-bold">{showAffiliateFAQ ? 'Hide ▲' : 'Learn more ▼'}</span>
+          </div>
+          {showAffiliateFAQ && (
+            <div className="mt-3 pt-3 border-t border-stone-100 text-xs text-stone-600 space-y-2 leading-relaxed">
+              <p><strong>How it works:</strong> Sign in, open your Affiliate Dashboard, and share your link to earn 10% on every referral order.</p>
+              <p><strong>No joining fee:</strong> Free to join for every customer.</p>
+              <p><strong>Payouts:</strong> Tracked live in your dashboard and sent directly to your UPI.</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

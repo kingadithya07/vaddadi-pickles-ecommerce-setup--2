@@ -1,10 +1,12 @@
-import { ShoppingCart, User, LogOut, Search, Heart } from 'lucide-react';
+import { ShoppingCart, User, LogOut, Search, Heart, X, Phone } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useStore } from '@/store';
 
 export function Header() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const cart = useStore((state) => state.cart);
   const user = useStore((state) => state.user);
   const isAdmin = useStore((state) => state.isAdmin);
@@ -19,212 +21,272 @@ export function Header() {
     navigate('/');
   };
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (trimmed) {
+      navigate(`/products?search=${encodeURIComponent(trimmed)}`);
+      setMobileSearchOpen(false);
+    } else {
+      navigate('/products');
+      setMobileSearchOpen(false);
+    }
+  };
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `text-sm font-semibold transition-colors relative py-1 ${
+      isActive
+        ? 'text-amber-300 after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-amber-300'
+        : 'text-emerald-50/90 hover:text-amber-200'
+    }`;
+
   return (
-    <div className="sticky top-0 z-50 w-full flex flex-col shadow-lg">
-      <div className="bg-yellow-500 text-black text-xs md:text-sm font-semibold py-1.5 px-4 text-center">
-        <p className="hidden md:block">
-          🎉 Free Delivery in Visakhapatnam on orders above ₹1000 & Rest of India above ₹1500! | 🏍️ Visakhapatnam: Uber/Rapido Parcel | 🚚 Rest of India: Courier Partner
-        </p>
-        <div className="md:hidden flex flex-col gap-0.5">
-          <span>🎉 Free Delivery: Vizag above ₹1000 | Rest of India above ₹1500!</span>
-          <span className="text-[10px] opacity-90">Visakhapatnam: Uber/Rapido | Rest of India: Courier</span>
+    <div className="sticky top-0 z-50 w-full flex flex-col shadow-md">
+      {/* Single Slim Unified Announcement Ticker */}
+      <div className="bg-amber-400 text-[#1B4332] text-[11px] sm:text-xs font-bold overflow-hidden border-b border-amber-500/30">
+        <div className="animate-vp-ticker py-1.5">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center gap-8 pr-8 shrink-0">
+              <span>🚚 Free Delivery: Visakhapatnam above ₹1000 &amp; Rest of India above ₹1500</span>
+              <span className="opacity-40">•</span>
+              <span>🏍️ Vizag: Uber/Rapido Parcel | India: Courier Partner</span>
+              <span className="opacity-40">•</span>
+              <span className="inline-flex items-center gap-1">
+                <Phone size={11} className="inline" /> Bulk / Pelli Saare Orders:{' '}
+                <a href="tel:8008129309" className="underline hover:text-black">8008129309</a> /{' '}
+                <a href="tel:9885192948" className="underline hover:text-black">9885192948</a>
+              </span>
+              <span className="opacity-40">•</span>
+            </div>
+          ))}
         </div>
       </div>
-      <div className="bg-orange-100 text-orange-900 text-xs md:text-sm font-medium py-1.5 px-4 text-center border-b border-orange-200">
-        <p>
-          <span className="font-bold">Note:</span> For bulk orders / Pelli Saare food items contact no: <a href="tel:8008129309" className="font-bold hover:underline">8008129309</a> / <a href="tel:9885192948" className="font-bold hover:underline">9885192948</a>
-        </p>
-      </div>
 
-      <header className="bg-gradient-to-r from-green-700 to-green-800 text-white">
+      {/* Main Header */}
+      <header className="bg-[#1B4332] text-white">
         <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          <Link to="/" onClick={() => window.scrollTo(0, 0)} className="flex items-center gap-2 cursor-pointer">
-            <img
-              src="/logo.png"
-              alt="Vaddadi Pickles"
-              className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-md hover:opacity-90 transition"
-            />
-            <div>
-              <h1 className="text-xl font-bold">Vaddadi Pickles</h1>
-              <p className="text-xs text-green-200">Authentic Homemade Taste</p>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6">
-            <Link to="/" className="hover:text-green-200 transition">Home</Link>
-            <Link to="/products" className="hover:text-green-200 transition">Products</Link>
-            <form 
-              onSubmit={(e) => {
-                e.preventDefault();
-                const formData = new FormData(e.currentTarget);
-                const query = formData.get('q');
-                if (query) navigate(`/products?search=${encodeURIComponent(query as string)}`);
-              }}
-              className="relative hidden lg:flex items-center"
+          <div className="flex items-center justify-between h-16 gap-3">
+            {/* Brand */}
+            <Link
+              to="/"
+              onClick={() => window.scrollTo(0, 0)}
+              className="flex items-center gap-2.5 cursor-pointer shrink-0 group"
             >
-              <input 
-                type="text" 
-                name="q"
-                placeholder="Search pickles..." 
-                className="pl-3 pr-8 py-1 rounded-full text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-400 w-48 transition-all" 
+              <img
+                src="/logo.png"
+                alt="Vaddadi Pickles"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-amber-300/90 shadow-sm group-hover:scale-105 transition-transform"
               />
-              <button type="submit" className="absolute right-2 text-gray-500 hover:text-green-600">
+              <div className="leading-tight">
+                <span className="font-display text-lg sm:text-xl font-bold tracking-tight block text-amber-50">
+                  Vaddadi Pickles
+                </span>
+                <p className="text-[10px] sm:text-[11px] text-emerald-200/90 font-medium tracking-wide">
+                  Authentic Homemade Andhra
+                </p>
+              </div>
+            </Link>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center gap-6">
+              <NavLink to="/" end className={navLinkClass}>Home</NavLink>
+              <NavLink to="/products" className={navLinkClass}>Products</NavLink>
+              <NavLink to="/about" className={navLinkClass}>Our Story</NavLink>
+              <NavLink to="/faq" className={navLinkClass}>FAQ</NavLink>
+            </nav>
+
+            {/* Desktop Search */}
+            <form
+              onSubmit={handleSearchSubmit}
+              className="relative hidden lg:flex items-center flex-1 max-w-xs"
+            >
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search pickles, podis, fryums..."
+                className="w-full pl-3.5 pr-9 py-1.5 rounded-full text-sm bg-white text-stone-800 placeholder:text-stone-400 border border-white/20 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-inner transition-all"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-8 text-stone-400 hover:text-stone-700"
+                  aria-label="Clear search"
+                >
+                  <X size={14} />
+                </button>
+              ) : null}
+              <button
+                type="submit"
+                className="absolute right-2.5 text-stone-500 hover:text-[#1B4332] transition-colors"
+                aria-label="Search"
+              >
                 <Search size={16} />
               </button>
             </form>
-          </nav>
 
-          <div className="flex items-center gap-4">
-            <Link to="/wishlist" className="relative hover:text-green-200 transition block">
-              <Heart size={24} />
-              {wishlist.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                  {wishlist.length}
-                </span>
-              )}
-            </Link>
-            
-            <Link to="/cart" className="relative hover:text-green-200 transition">
-              <ShoppingCart size={24} />
-              {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
+            {/* Actions */}
+            <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+              {/* Mobile Search Toggle */}
+              <button
+                type="button"
+                onClick={() => setMobileSearchOpen((v) => !v)}
+                className="lg:hidden p-1.5 rounded-full text-emerald-50 hover:bg-white/10 transition-colors"
+                aria-label="Toggle search"
+              >
+                {mobileSearchOpen ? <X size={21} /> : <Search size={21} />}
+              </button>
 
-            {user ? (
-              <div className="relative">
-                <button 
-                  onClick={() => setUserMenuOpen(!userMenuOpen)} 
-                  className="flex items-center gap-2 hover:text-green-200 transition focus:outline-none"
-                >
-                  <User size={20} />
-                  <span className="hidden md:inline text-sm font-medium">{user.name}</span>
-                </button>
+              <Link
+                to="/wishlist"
+                className="relative p-1.5 rounded-full text-emerald-50 hover:bg-white/10 hover:text-amber-200 transition-colors"
+                aria-label="Wishlist"
+              >
+                <Heart size={21} />
+                {wishlist.length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-amber-400 text-[#1B4332] text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-sm">
+                    {wishlist.length}
+                  </span>
+                )}
+              </Link>
 
-                {userMenuOpen && (
-                  <>
-                    {/* Click away overlay */}
-                    <div 
-                      className="fixed inset-0 z-40" 
-                      onClick={() => setUserMenuOpen(false)}
-                    ></div>
-                    
-                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-md shadow-xl py-2 z-50 text-gray-800 border border-gray-100 divide-y divide-gray-100">
-                      <div className="px-4 py-2 mb-1">
-                        <p className="text-sm font-semibold truncate text-green-700">{user.name}</p>
-                        <p className="text-xs text-gray-500 truncate">{user.email}</p>
-                      </div>
-                      
-                      {/* Mobile Only: Navigation Links */}
-                      <div className="md:hidden">
-                        <Link 
-                          to="/" 
-                          onClick={() => setUserMenuOpen(false)}
-                          className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700 transition"
-                        >
-                          Home
-                        </Link>
-                        <Link 
-                          to="/products" 
-                          onClick={() => setUserMenuOpen(false)}
-                          className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700 transition"
-                        >
-                          Products
-                        </Link>
-                      </div>
+              <Link
+                to="/cart"
+                className="relative p-1.5 rounded-full text-emerald-50 hover:bg-white/10 hover:text-amber-200 transition-colors"
+                aria-label="Cart"
+              >
+                <ShoppingCart size={21} />
+                {cartCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 bg-red-600 text-white text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center shadow-sm">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
 
-                      {/* User Actions */}
-                      <div>
-                        <Link 
-                          to="/orders" 
-                          onClick={() => setUserMenuOpen(false)}
-                          className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700 transition" 
-                        >
-                          My Orders
-                        </Link>
-                        <Link 
-                          to="/profile" 
-                          onClick={() => setUserMenuOpen(false)}
-                          className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700 transition"
-                        >
-                          Profile Settings
-                        </Link>
-                        <Link 
-                          to="/profile#support-tickets" 
-                          onClick={() => { setUserMenuOpen(false); setTimeout(() => { document.getElementById('support-tickets')?.scrollIntoView({ behavior: 'smooth' }); }, 100); }}
-                          className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700 transition"
-                        >
-                          Support Tickets
-                        </Link>
-                        <Link 
-                          to="/affiliate" 
-                          onClick={() => setUserMenuOpen(false)}
-                          className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700 transition"
-                        >
-                          Affiliate Dashboard
-                        </Link>
-                        {isAdmin && (
-                          <Link 
-                            to="/admin" 
+              {user ? (
+                <div className="relative">
+                  <button
+                    onClick={() => setUserMenuOpen(!userMenuOpen)}
+                    className="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus:outline-none border border-white/15"
+                  >
+                    <User size={17} />
+                    <span className="hidden md:inline text-xs font-semibold max-w-[110px] truncate">
+                      {user.name}
+                    </span>
+                  </button>
+
+                  {userMenuOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setUserMenuOpen(false)}
+                      />
+
+                      <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl py-2 z-50 text-stone-800 border border-stone-200 divide-y divide-stone-100 animate-in fade-in zoom-in-95 duration-200">
+                        <div className="px-4 py-2.5">
+                          <p className="text-sm font-bold truncate text-[#1B4332]">{user.name}</p>
+                          <p className="text-xs text-stone-500 truncate">{user.email}</p>
+                        </div>
+
+                        <div className="py-1">
+                          <Link
+                            to="/orders"
                             onClick={() => setUserMenuOpen(false)}
-                            className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700 transition font-bold"
+                            className="block px-4 py-2 text-sm hover:bg-[#FAF6F0] hover:text-[#1B4332] transition"
                           >
-                            Admin Panel
+                            My Orders
                           </Link>
-                        )}
+                          <Link
+                            to="/profile"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="block px-4 py-2 text-sm hover:bg-[#FAF6F0] hover:text-[#1B4332] transition"
+                          >
+                            Profile Settings
+                          </Link>
+                          <Link
+                            to="/profile#support-tickets"
+                            onClick={() => {
+                              setUserMenuOpen(false);
+                              setTimeout(() => {
+                                document.getElementById('support-tickets')?.scrollIntoView({ behavior: 'smooth' });
+                              }, 100);
+                            }}
+                            className="block px-4 py-2 text-sm hover:bg-[#FAF6F0] hover:text-[#1B4332] transition"
+                          >
+                            Support Tickets
+                          </Link>
+                          <Link
+                            to="/affiliate"
+                            onClick={() => setUserMenuOpen(false)}
+                            className="block px-4 py-2 text-sm hover:bg-[#FAF6F0] hover:text-[#1B4332] transition"
+                          >
+                            Affiliate Dashboard
+                          </Link>
+                          {isAdmin && (
+                            <Link
+                              to="/admin"
+                              onClick={() => setUserMenuOpen(false)}
+                              className="block px-4 py-2 text-sm hover:bg-amber-50 text-[#1B4332] transition font-bold"
+                            >
+                              Admin Panel
+                            </Link>
+                          )}
+                        </div>
+                        <div className="pt-1">
+                          <button
+                            onClick={() => {
+                              handleLogout();
+                              setUserMenuOpen(false);
+                            }}
+                            className="w-full text-left flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition font-medium"
+                          >
+                            <LogOut size={15} />
+                            Logout
+                          </button>
+                        </div>
                       </div>
-                      <div>
-                        <button 
-                          onClick={() => {
-                            handleLogout();
-                            setUserMenuOpen(false);
-                          }} 
-                          className="w-full text-left flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition"
-                        >
-                          <LogOut size={16} />
-                          Logout
-                        </button>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="relative">
-                <button 
-                  onClick={() => setUserMenuOpen(!userMenuOpen)} 
-                  className="flex items-center gap-1 hover:text-green-200 transition"
+                    </>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  to="/login"
+                  className="hidden md:inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-[#1B4332] text-xs font-extrabold px-4 py-2 rounded-full transition shadow-sm"
                 >
-                  <User size={20} />
-                  <span className="text-sm hidden sm:inline">Sign In</span>
-                </button>
-                
-                {userMenuOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)}></div>
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-xl py-2 z-50 text-gray-800 border border-gray-100 divide-y divide-gray-100 md:hidden">
-                      <Link to="/" className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700" onClick={() => setUserMenuOpen(false)}>Home</Link>
-                      <Link to="/products" className="block px-4 py-2 text-sm hover:bg-green-50 hover:text-green-700" onClick={() => setUserMenuOpen(false)}>Products</Link>
-                      <div className="pt-1">
-                        <Link to="/login" className="block px-4 py-2 text-sm font-bold text-green-700 hover:bg-green-50" onClick={() => setUserMenuOpen(false)}>Login / Sign Up</Link>
-                      </div>
-                    </div>
-                  </>
-                )}
-                
-                {/* Desktop Login Link (When not in mobile dropdown) */}
-                <Link to="/login" className="hidden md:flex items-center gap-1 hover:text-green-200 transition absolute top-0 left-0 w-full h-full opacity-0" />
-              </div>
-            )}
+                  <User size={15} />
+                  <span>Sign In</span>
+                </Link>
+              )}
+            </div>
           </div>
+
+          {/* Collapsible Mobile/Tablet Search Bar */}
+          {mobileSearchOpen && (
+            <form
+              onSubmit={handleSearchSubmit}
+              className="lg:hidden pb-3 pt-1 animate-in fade-in duration-200"
+            >
+              <div className="relative flex items-center">
+                <Search size={17} className="absolute left-3.5 text-stone-400" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search pickles, powders, fryums..."
+                  className="w-full pl-10 pr-20 py-2.5 rounded-full text-sm bg-white text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1.5 bg-[#1B4332] text-amber-200 text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-[#2D6A4F] transition"
+                >
+                  Search
+                </button>
+              </div>
+            </form>
+          )}
         </div>
-
-
-      </div>
       </header>
     </div>
   );

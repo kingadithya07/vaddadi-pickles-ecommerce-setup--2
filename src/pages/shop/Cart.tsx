@@ -410,27 +410,44 @@ export function Cart() {
                 </span>
               </div>
 
-              {subtotal < 1000 && (
-                <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs">
-                  <p className="font-semibold flex items-center gap-1">
-                    <span>🚚</span> Add ₹{(1000 - subtotal).toFixed(0)} more for FREE Vizag Delivery, or ₹{(1500 - subtotal).toFixed(0)} for Rest of India!
-                  </p>
+              {/* Visual Free Delivery Progress Bar (₹1000 Vizag / ₹1500 India) */}
+              <div className="p-3 rounded-xl bg-[#FAF6F0] border border-stone-200/90 space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-bold">
+                  {subtotal < 1000 ? (
+                    <span className="text-stone-700">
+                      Add <span className="text-[#1B4332]">₹{(1000 - subtotal).toFixed(0)}</span> for FREE Vizag delivery
+                    </span>
+                  ) : subtotal < 1500 ? (
+                    <span className="text-[#1B4332]">
+                      Vizag FREE unlocked! +₹{(1500 - subtotal).toFixed(0)} for India
+                    </span>
+                  ) : (
+                    <span className="text-[#1B4332]">
+                      🎉 FREE delivery unlocked all over India!
+                    </span>
+                  )}
+                  <span className="text-stone-400 font-mono">{Math.min(100, Math.round((subtotal / 1500) * 100))}%</span>
                 </div>
-              )}
-              {subtotal >= 1000 && subtotal < 1500 && (
-                <div className="p-2.5 rounded-xl bg-green-50 border border-green-200 text-green-900 text-xs">
-                  <p className="font-semibold flex items-center gap-1">
-                    <span>🎉</span> FREE Delivery in Visakhapatnam! (Add ₹{(1500 - subtotal).toFixed(0)} more for Rest of India)
-                  </p>
+                <div className="relative h-2 bg-stone-200 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      subtotal >= 1500 ? 'bg-[#1B4332]' : subtotal >= 1000 ? 'bg-amber-500' : 'bg-amber-400'
+                    }`}
+                    style={{ width: `${Math.min(100, (subtotal / 1500) * 100)}%` }}
+                  />
+                  {/* Vizag ₹1000 milestone marker (66.7%) */}
+                  <div
+                    className="absolute top-0 bottom-0 w-0.5 bg-white/90"
+                    style={{ left: '66.67%' }}
+                    title="₹1000 Vizag Free Delivery"
+                  />
                 </div>
-              )}
-              {subtotal >= 1500 && (
-                <div className="p-2.5 rounded-xl bg-green-50 border border-green-200 text-green-900 text-xs">
-                  <p className="font-semibold flex items-center gap-1">
-                    <span>🎉</span> FREE Delivery unlocked all over India!
-                  </p>
+                <div className="flex justify-between text-[10px] font-semibold text-stone-500">
+                  <span>₹0</span>
+                  <span className={subtotal >= 1000 ? 'text-[#1B4332] font-bold' : ''}>₹1000 Vizag</span>
+                  <span className={subtotal >= 1500 ? 'text-[#1B4332] font-bold' : ''}>₹1500 India</span>
                 </div>
-              )}
+              </div>
 
               {/* Total Row */}
               <div className="flex justify-between items-baseline text-gray-900 border-t border-gray-200 pt-3">

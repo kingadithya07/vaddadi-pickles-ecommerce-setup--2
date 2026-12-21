@@ -463,16 +463,36 @@ export function Checkout() {
           </span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Checkout</h1>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1B4332] tracking-tight">Checkout</h1>
 
-        {/* 2-Step Checkout Flow Indicator for Mobile & Desktop */}
-        <div className="grid grid-cols-2 gap-2 mt-4 text-center">
-          <div className="p-2 rounded-xl bg-green-50 border border-green-300 text-green-800 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
-            <span className="w-5 h-5 rounded-full bg-green-600 text-white flex items-center justify-center text-[10px] font-black">1</span>
+        {/* 2-Step Checkout Flow Indicator (reflects live completion state) */}
+        <div className="grid grid-cols-2 gap-2.5 mt-4 text-center">
+          <div className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+            Boolean((useNewAddress ? newAddress.pincode?.length === 6 && newAddress.street && newAddress.city : currentSelectedSavedAddress))
+              ? 'bg-emerald-50 border-emerald-400 text-[#1B4332]'
+              : 'bg-[#FAF6F0] border-[#1B4332]/30 text-[#1B4332]'
+          }`}>
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+              Boolean((useNewAddress ? newAddress.pincode?.length === 6 && newAddress.street && newAddress.city : currentSelectedSavedAddress))
+                ? 'bg-[#1B4332] text-amber-200'
+                : 'bg-amber-400 text-[#1B4332]'
+            }`}>
+              {Boolean((useNewAddress ? newAddress.pincode?.length === 6 && newAddress.street && newAddress.city : currentSelectedSavedAddress)) ? '✓' : '1'}
+            </span>
             <span className="truncate">Delivery Address</span>
           </div>
-          <div className="p-2 rounded-xl bg-blue-50 border border-blue-300 text-blue-900 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
-            <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-black">2</span>
+          <div className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+            (paymentMethod === 'cod' || transactionId.length >= 12)
+              ? 'bg-emerald-50 border-emerald-400 text-[#1B4332]'
+              : 'bg-white border-stone-200 text-stone-700'
+          }`}>
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+              (paymentMethod === 'cod' || transactionId.length >= 12)
+                ? 'bg-[#1B4332] text-amber-200'
+                : 'bg-stone-200 text-stone-700'
+            }`}>
+              {(paymentMethod === 'cod' || transactionId.length >= 12) ? '✓' : '2'}
+            </span>
             <span className="truncate">Payment Method</span>
           </div>
         </div>
@@ -1733,7 +1753,7 @@ export function Checkout() {
 
       {/* UTR Help Modal */}
       {showUtrHelp && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
             <div className="p-4 border-b flex justify-between items-center bg-gray-50">
               <h3 className="font-bold text-gray-800">How to find UTR / UPI Ref Number?</h3>

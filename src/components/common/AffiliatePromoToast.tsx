@@ -27,32 +27,33 @@ export function AffiliatePromoToast() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-[90] sm:bottom-6 sm:left-6 animate-in slide-in-from-bottom-5 fade-in duration-500">
-      <div className="bg-white rounded-xl shadow-2xl border border-green-100 overflow-hidden w-[90vw] max-w-sm relative">
+    <div className="fixed bottom-20 left-4 z-40 md:bottom-6 md:left-6 animate-in slide-in-from-bottom-5 fade-in duration-500">
+      <div className="bg-white rounded-2xl shadow-xl border border-stone-200 overflow-hidden w-[calc(100vw-6rem)] max-w-sm relative">
         <button 
           onClick={handleDismiss}
-          className="absolute top-2 right-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 p-1.5 rounded-full transition-colors z-10"
+          className="absolute top-2 right-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 p-1.5 rounded-full transition-colors z-10"
+          aria-label="Dismiss"
         >
-          <X size={16} />
+          <X size={15} />
         </button>
         
-        <div className="flex flex-row p-4 gap-4 items-center">
-          <div className="bg-green-100 p-3 rounded-full text-green-600 shrink-0">
-            <IndianRupee size={24} className="animate-pulse" />
+        <div className="flex flex-row p-3.5 gap-3 items-center">
+          <div className="bg-amber-100 p-2.5 rounded-full text-amber-700 shrink-0">
+            <IndianRupee size={20} />
           </div>
-          <div className="flex-1 pr-6">
-            <h3 className="font-bold text-gray-800 text-sm mb-1 flex items-center gap-1">
-              Earn with us! <TrendingUp size={14} className="text-green-600" />
+          <div className="flex-1 pr-5">
+            <h3 className="font-bold text-stone-900 text-sm mb-0.5 flex items-center gap-1">
+              Earn 10% Lifetime <TrendingUp size={13} className="text-[#1B4332]" />
             </h3>
-            <p className="text-xs text-gray-600 mb-3 leading-relaxed">
-              Love our pickles? Join our Affiliate Program and earn money for every referral.
+            <p className="text-xs text-stone-600 mb-2.5 leading-snug">
+              Share Vaddadi Pickles with friends and earn on every referral order.
             </p>
             <Link
               to="/affiliate"
               onClick={handleDismiss}
-              className="inline-block bg-green-600 text-white text-xs font-bold py-2 px-4 rounded-lg hover:bg-green-700 transition shadow-sm"
+              className="inline-block bg-[#1B4332] text-amber-50 text-xs font-bold py-1.5 px-3.5 rounded-full hover:bg-[#2D6A4F] transition shadow-sm"
             >
-              Join Now
+              Join Affiliate Program
             </Link>
           </div>
         </div>

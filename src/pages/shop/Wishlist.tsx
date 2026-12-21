@@ -12,9 +12,9 @@ export function Wishlist() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-12">
-      <div className="flex items-center gap-3 mb-8 border-b pb-4">
-        <Heart size={32} className="text-red-500 fill-red-500" />
-        <h1 className="text-3xl font-bold text-gray-900">My Wishlist</h1>
+      <div className="flex items-center gap-3 mb-8 border-b border-stone-200 pb-4">
+        <Heart size={28} className="text-red-600 fill-red-600" />
+        <h1 className="font-display text-3xl font-bold text-[#1B4332]">My Wishlist</h1>
       </div>
 
       {wishlistedProducts.length > 0 ? (

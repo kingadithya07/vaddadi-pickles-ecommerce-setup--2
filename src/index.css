@@ -1,7 +1,109 @@
 @import "tailwindcss";
 
-html, body {
-  overflow-x: clip;
-  width: 100%;
-  position: relative;
+@theme {
+  /* Fonts */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Warm Andhra Heritage Palette */
+  --color-cream: #FAF6F0;
+  --color-cream-dark: #F2EBE0;
+  --color-curry: #1B4332;
+  --color-curry-light: #2D6A4F;
+  --color-turmeric: #D97706;
+  --color-turmeric-light: #F59E0B;
+  --color-chili: #B91C1C;
 }
+
+@layer base {
+  html, body {
+    overflow-x: clip;
+    width: 100%;
+    position: relative;
+    background-color: #FAF6F0;
+    color: #1F2421;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Scrollbar utilities (missing in base Tailwind v4) */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar,
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #d6cfc2;
+  border-radius: 9999px;
+}
+
+/* Modal & toast entry animations (replacing missing tailwindcss-animate) */
+@keyframes vp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes vp-zoom-in-95 {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes vp-slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vp-ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-in {
+  animation-duration: 220ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fade-in {
+  animation-name: vp-fade-in;
+}
+.zoom-in,
+.zoom-in-95 {
+  animation-name: vp-zoom-in-95;
+}
+.slide-in-from-bottom-5,
+.slide-in-from-bottom-6,
+.animate-slide-up {
+  animation-name: vp-slide-up;
+  animation-duration: 280ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.animate-vp-ticker {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: vp-ticker 28s linear infinite;
+}
+.animate-vp-ticker:hover {
+  animation-play-state: paused;
+}
+
+.duration-200 { animation-duration: 200ms; }
+.duration-300 { animation-duration: 300ms; }
+.duration-500 { animation-duration: 500ms; }

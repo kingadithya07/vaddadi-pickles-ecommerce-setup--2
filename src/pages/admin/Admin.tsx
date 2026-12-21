@@ -956,95 +956,95 @@ Thank you for choosing Vaddadi Pickles!`;
     });
   };
 
+  const adminTabs: { id: Tab; label: string; icon: any; badge?: number }[] = [
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'products', label: 'Products', icon: ShoppingBag },
+    { id: 'combos', label: 'Combos', icon: Package },
+    { id: 'orders', label: 'Orders', icon: Package },
+    { id: 'payments', label: 'Payments', icon: CreditCard, badge: pendingPayments || undefined },
+    { id: 'labels', label: 'Labels', icon: StickyNote },
+    { id: 'coupons', label: 'Coupons', icon: Tag },
+    { id: 'affiliates', label: 'Affiliates', icon: Network },
+    { id: 'abandoned', label: 'Abandoned', icon: CartIcon, badge: abandonedCarts.length || undefined },
+    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'feedback', label: 'Feedback', icon: MessageCircle, badge: siteFeedbacks.filter(f => f.status === 'new').length || undefined },
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-[#FAF6F0]">
       {/* Admin Header */}
-      <div className="bg-gradient-to-r from-gray-800 to-gray-900 text-white py-4 px-6 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-[#1B4332] text-white py-3.5 px-4 sm:px-6 sticky top-0 z-50 shadow-md border-b border-emerald-900">
+        <div className="max-w-[1400px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
               src="/logo.png"
               alt="Vaddadi Pickles"
-              className="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover border-2 border-green-500"
+              className="w-10 h-10 rounded-full object-cover border-2 border-amber-400"
             />
             <div className="text-center sm:text-left">
-              <h1 className="text-lg md:text-xl font-bold">Vaddadi Pickles Admin</h1>
-              <p className="text-gray-400 text-xs md:text-sm">Manage orders, payments & coupons</p>
+              <h1 className="font-display text-lg md:text-xl font-bold text-amber-50 leading-tight">
+                Vaddadi Pickles Admin
+              </h1>
+              <p className="text-emerald-200/80 text-xs">Manage orders, payments &amp; catalog</p>
             </div>
           </div>
           <button
             onClick={() => navigate('/')}
-            className="w-full sm:w-auto bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-600 transition text-sm flex items-center justify-center gap-2"
+            className="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-[#1B4332] font-bold px-4 py-2 rounded-full transition text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm"
           >
             Back to Store
           </button>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-[1400px] mx-auto px-4 py-5 md:py-6 flex flex-col md:flex-row gap-6 items-start">
         {/* Tabs - Mobile Dropdown */}
-        <div className="md:hidden mb-6 sticky top-[80px] bg-gray-100 z-40 py-2 -mx-4 px-4">
+        <div className="md:hidden w-full sticky top-[76px] bg-[#FAF6F0] z-40 py-2">
           <div className="relative">
             <select
               value={activeTab}
               onChange={(e) => setActiveTab(e.target.value as Tab)}
-              className="w-full pl-4 pr-10 py-3 bg-white border border-gray-300 rounded-xl appearance-none shadow-sm focus:ring-2 focus:ring-green-500 font-medium text-gray-800"
+              className="w-full pl-4 pr-10 py-3 bg-white border border-stone-300 rounded-xl appearance-none shadow-sm focus:ring-2 focus:ring-amber-400 font-semibold text-stone-800"
             >
-              {[
-                { id: 'dashboard', label: 'Dashboard' },
-                { id: 'products', label: 'Products' },
-                { id: 'combos', label: 'Combos' },
-                { id: 'orders', label: 'Orders' },
-                { id: 'payments', label: `Payments ${pendingPayments ? `(${pendingPayments})` : ''}` },
-                { id: 'labels', label: 'Labels' },
-                { id: 'coupons', label: 'Coupons' },
-                { id: 'affiliates', label: 'Affiliates' },
-                { id: 'abandoned', label: `Abandoned ${abandonedCarts.length ? `(${abandonedCarts.length})` : ''}` },
-                { id: 'settings', label: 'Settings' },
-                { id: 'feedback', label: `Feedback ${siteFeedbacks.filter(f => f.status === 'new').length ? `(${siteFeedbacks.filter(f => f.status === 'new').length})` : ''}` },
-              ].map(tab => (
+              {adminTabs.map(tab => (
                 <option key={tab.id} value={tab.id}>
-                  {tab.label}
+                  {tab.label}{tab.badge ? ` (${tab.badge})` : ''}
                 </option>
               ))}
             </select>
-            <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-gray-500">
-               <ChevronDown size={20} />
+            <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-stone-500">
+              <ChevronDown size={20} />
             </div>
           </div>
         </div>
 
-        {/* Tabs - Desktop */}
-        <div className="hidden md:flex gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide -mx-4 px-4 sticky sm:top-[88px] bg-gray-100 z-40">
-          {[
-            { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-            { id: 'products', label: 'Products', icon: ShoppingBag },
-            { id: 'combos', label: 'Combos', icon: Package },
-            { id: 'orders', label: 'Orders', icon: Package },
-            { id: 'payments', label: 'Payments', icon: CreditCard, badge: pendingPayments },
-            { id: 'labels', label: 'Labels', icon: StickyNote },
-            { id: 'coupons', label: 'Coupons', icon: Tag },
-            { id: 'affiliates', label: 'Affiliates', icon: Network },
-            { id: 'abandoned', label: 'Abandoned', icon: CartIcon, badge: abandonedCarts.length || undefined },
-            { id: 'settings', label: 'Settings', icon: Settings },
-            { id: 'feedback', label: 'Feedback', icon: MessageCircle, badge: siteFeedbacks.filter(f => f.status === 'new').length || undefined },
-          ].map((tab) => (
+        {/* Desktop Left Sidebar */}
+        <aside className="hidden md:flex flex-col gap-1 w-60 shrink-0 sticky top-[88px] bg-white rounded-2xl border border-stone-200 shadow-sm p-3">
+          {adminTabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as Tab)}
-              className={`flex items-center gap-2 px-4 md:px-6 py-2 md:py-3 rounded-lg font-medium transition whitespace-nowrap ${activeTab === tab.id
-                ? 'bg-green-600 text-white shadow-lg'
-                : 'bg-white text-gray-600 hover:bg-gray-50'
-                }`}
+              onClick={() => setActiveTab(tab.id)}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-left ${
+                activeTab === tab.id
+                  ? 'bg-[#1B4332] text-amber-50 shadow-sm'
+                  : 'text-stone-600 hover:bg-[#FAF6F0] hover:text-[#1B4332]'
+              }`}
             >
-              <tab.icon size={18} className="md:w-5 md:h-5" />
-              <span className="text-sm md:text-base">{tab.label}</span>
+              <tab.icon size={18} className="shrink-0" />
+              <span className="flex-1 truncate">{tab.label}</span>
               {tab.badge ? (
-                <span className="bg-red-500 text-white text-[10px] md:text-xs px-1.5 md:px-2 py-0.5 rounded-full">{tab.badge}</span>
+                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  activeTab === tab.id ? 'bg-amber-400 text-[#1B4332]' : 'bg-red-600 text-white'
+                }`}>
+                  {tab.badge}
+                </span>
               ) : null}
             </button>
           ))}
-        </div>
+        </aside>
+
+        {/* Main Content Area */}
+        <div className="flex-1 min-w-0 w-full">
 
         {/* Dashboard */}
         {activeTab === 'dashboard' && (
@@ -3094,6 +3094,7 @@ Thank you for choosing Vaddadi Pickles!`;
         {activeTab === 'affiliates' && (
           <AdminAffiliates />
         )}
+        </div>
       </div>
     </div>
   );
